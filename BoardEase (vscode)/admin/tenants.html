@@ -13,25 +13,42 @@
     <aside id="adminSidebar" class="app-sidebar"></aside>
     <div class="app-main">
       <header id="adminTopbar" class="app-topbar"></header>
-      <main class="app-content">
-        <div class="card">
+      <main class="app-content tenant-management-page">
+       <div class="page-heading">
+      <div>
+        <h1>Tenants</h1>
+        <p>Manage registered tenants and contact information.</p>
+      </div>
           <div class="card-header bg-white py-3 d-flex flex-wrap gap-2 justify-content-between align-items-center">
             <div class="d-flex flex-wrap gap-2 align-items-center">
               <div class="input-group" style="max-width: 280px;">
                 <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
                 <input type="search" id="tenantSearchInput" class="form-control" placeholder="Search tenant name..." aria-label="Search tenant by name" />
               </div>
-              <select id="tenantStatusFilter" class="form-select" style="width: auto;" aria-label="Filter by status">
+           <div>
+       <button type="button" class="btn btn-primary" id="openRegisterTenantBtn">
+          <i class="bi bi-person-plus me-1"></i> Register Tenant
+       </button>
+      </button>
+      </div>
+              
+           
+        <section class="tenant-table-card">
+    <div class="tenant-toolbar">
+      <!-- Existing search and status filter -->
+          <select id="tenantStatusFilter" class="form-select" style="width: auto;" aria-label="Filter by status">
                 <option value="All">All Statuses</option>
                 <option value="Active">Active</option>
                 <option value="Inactive">Inactive</option>
               </select>
-            </div>
-            <button type="button" class="btn btn-primary" id="openRegisterTenantBtn">
-              <i class="bi bi-person-plus me-1"></i> Register Tenant
-            </button>
-          </div>
+    </div>
 
+
+
+            </div>
+         
+            
+          
           <div class="table-responsive">
             <table class="table table-hover mb-0">
               <thead class="table-light">
@@ -48,7 +65,8 @@
             </table>
           </div>
 
-          <div class="card-footer bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+         
+      <div class="tenant-card-footer">
             <small class="text-muted" id="tenantCountLabel"></small>
             <nav id="tenantPagination" aria-label="Tenant pagination"></nav>
           </div>
