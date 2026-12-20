@@ -9,14 +9,15 @@
   --be-primary-light: #2c5282;
   /*--be-accent: #0d9488;*/
   /*--be-accent-hover: #0f766e;*/
-  --be-bg: #4353ffd2;
-  --be-surface: #c6bae2;
+  --be-bg: #5d65c5d2;
+  --be-surface: #f4efff;
   /*--be-border: #e5e7eb;*/
   --be-text: #172033;
   --be-muted: #6b7280;
   --be-sidebar-width: 260px;
   --be-radius-sm: 8px;
   --be-radius-md: 12px;
+  --be-text: #101d3b;
   --be-shadow:
     0 1px 2px rgba(15, 23, 42, 0.04),
     0 4px 12px rgba(15, 23, 42, 0.04);
@@ -39,7 +40,7 @@ body {
 /* ---------- Login Page ---------- */
 .login-page {
   min-height: 100vh;
-  background:#333FC2;
+  background:#6753af;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -82,7 +83,7 @@ body {
 
 .app-sidebar {
   width: var(--be-sidebar-width);
-  background-color: var(--be-surface);
+  background-color: #3a287c ;
   color: var(--be-text);
   border-right: 1px solid var(--be-border);
   display: flex;
