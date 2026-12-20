@@ -1,0 +1,49 @@
+package com.boardease.model;
+
+import jakarta.persistence.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+@Entity
+@Table(name = "payments")
+public class Payment {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "payment_id")
+    private Integer paymentId;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "rental_id", nullable = false)
+    private Rental rental;
+
+    @Column(name = "amount_paid", nullable = false, precision = 10, scale = 2)
+    private BigDecimal amountPaid;
+
+    @Column(name = "payment_date", nullable = false)
+    private LocalDate paymentDate = LocalDate.now();
+
+    @Column(name = "rental_period", nullable = false, length = 30)
+    private String rentalPeriod;
+
+    @Column(name = "payment_remarks", length = 255)
+    private String paymentRemarks;
+
+    public Integer getPaymentId() { return paymentId; }
+    public void setPaymentId(Integer paymentId) { this.paymentId = paymentId; }
+
+    public Rental getRental() { return rental; }
+    public void setRental(Rental rental) { this.rental = rental; }
+
+    public BigDecimal getAmountPaid() { return amountPaid; }
+    public void setAmountPaid(BigDecimal amountPaid) { this.amountPaid = amountPaid; }
+
+    public LocalDate getPaymentDate() { return paymentDate; }
+    public void setPaymentDate(LocalDate paymentDate) { this.paymentDate = paymentDate; }
+
+    public String getRentalPeriod() { return rentalPeriod; }
+    public void setRentalPeriod(String rentalPeriod) { this.rentalPeriod = rentalPeriod; }
+
+    public String getPaymentRemarks() { return paymentRemarks; }
+    public void setPaymentRemarks(String paymentRemarks) { this.paymentRemarks = paymentRemarks; }
+}
