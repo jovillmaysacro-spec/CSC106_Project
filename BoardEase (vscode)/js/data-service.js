@@ -1,0 +1,771 @@
+/**
+ * BoardEase Data Service
+ * ----------------------
+ * Single data-access layer backed by localStorage.
+ * Designed so a real REST API (e.g., Spring Boot + PostgreSQL) can replace
+ * these methods later without rewriting UI code.
+ */
+(function (global) {
+  "use strict";
+
+  const STORAGE_KEY = "boardease_data_v1";
+
+  const SEED_DATA = {
+    rooms: [
+      {
+        id: "room-1",
+        roomNumber: "R101",
+        description: "Ground Floor - 4-Bed Aircon Room",
+        capacity: 4,
+        status: "Available"
+      },
+      {
+        id: "room-2",
+        roomNumber: "R102",
+        description: "Ground Floor - 4-Bed Standard Fan Room",
+        capacity: 4,
+        status: "Available"
+      },
+      {
+        id: "room-3",
+        roomNumber: "R201",
+        description: "Second Floor - 2-Bed Semi-Private Room",
+        capacity: 2,
+        status: "Available"
+      },
+      {
+        id: "room-4",
+        roomNumber: "R202",
+        description: "Second Floor - 2-Bed Renovated Room",
+        capacity: 2,
+        status: "Unavailable"
+      }
+    ],
+    bedspaces: [
+      { id: "bed-1", roomId: "room-1", bedLabel: "R101-B1", monthlyRate: 3500, status: "Occupied" },
+      { id: "bed-2", roomId: "room-1", bedLabel: "R101-B2", monthlyRate: 3500, status: "Occupied" },
+      { id: "bed-3", roomId: "room-1", bedLabel: "R101-B3", monthlyRate: 3500, status: "Available" },
+      { id: "bed-4", roomId: "room-1", bedLabel: "R101-B4", monthlyRate: 3500, status: "Available" },
+
+      { id: "bed-5", roomId: "room-2", bedLabel: "R102-B1", monthlyRate: 2500, status: "Occupied" },
+      { id: "bed-6", roomId: "room-2", bedLabel: "R102-B2", monthlyRate: 2500, status: "Available" },
+      { id: "bed-7", roomId: "room-2", bedLabel: "R102-B3", monthlyRate: 2500, status: "Available" },
+      { id: "bed-8", roomId: "room-2", bedLabel: "R102-B4", monthlyRate: 2500, status: "Unavailable" },
+
+      { id: "bed-9", roomId: "room-3", bedLabel: "R201-B1", monthlyRate: 4500, status: "Occupied" },
+      { id: "bed-10", roomId: "room-3", bedLabel: "R201-B2", monthlyRate: 4500, status: "Available" },
+
+      { id: "bed-11", roomId: "room-4", bedLabel: "R202-B1", monthlyRate: 4800, status: "Unavailable" },
+      { id: "bed-12", roomId: "room-4", bedLabel: "R202-B2", monthlyRate: 4800, status: "Unavailable" }
+    ],
+    tenants: [
+      {
+        id: "ten-1",
+        firstName: "Juan",
+        lastName: "Dela Cruz",
+        contactNumber: "0917-555-0101",
+        address: "145 Mabini St., Calamba, Laguna",
+        registrationDate: "2026-09-01",
+        status: "Active"
+      },
+      {
+        id: "ten-2",
+        firstName: "Maria",
+        lastName: "Santos",
+        contactNumber: "0918-555-0102",
+        address: "28 Rizal Ave., San Pablo, Laguna",
+        registrationDate: "2026-09-15",
+        status: "Active"
+      },
+      {
+        id: "ten-3",
+        firstName: "Carlo",
+        lastName: "Reyes",
+        contactNumber: "0919-555-0103",
+        address: "77 Bonifacio St., Lipa, Batangas",
+        registrationDate: "2026-05-10",
+        status: "Inactive"
+      },
+      {
+        id: "ten-4",
+        firstName: "Bea",
+        lastName: "Mendoza",
+        contactNumber: "0920-555-0104",
+        address: "12 Luna St., Malolos, Bulacan",
+        registrationDate: "2026-10-05",
+        status: "Active"
+      },
+      {
+        id: "ten-5",
+        firstName: "Mark",
+        lastName: "Villanueva",
+        contactNumber: "0921-555-0105",
+        address: "90 Aguinaldo Hwy., Imus, Cavite",
+        registrationDate: "2026-11-01",
+        status: "Active"
+      }
+    ],
+    rentals: [
+      {
+        id: "rent-1",
+        tenantId: "ten-1",
+        bedSpaceId: "bed-1",
+        startDate: "2026-10-01",
+        endDate: null,
+        monthlyRate: 3500,
+        status: "Active"
+      },
+      {
+        id: "rent-2",
+        tenantId: "ten-2",
+        bedSpaceId: "bed-2",
+        startDate: "2026-10-01",
+        endDate: null,
+        monthlyRate: 3500,
+        status: "Active"
+      },
+      {
+        id: "rent-3",
+        tenantId: "ten-4",
+        bedSpaceId: "bed-5",
+        startDate: "2026-11-01",
+        endDate: null,
+        monthlyRate: 2500,
+        status: "Active"
+      },
+      {
+        id: "rent-4",
+        tenantId: "ten-5",
+        bedSpaceId: "bed-9",
+        startDate: "2026-11-01",
+        endDate: null,
+        monthlyRate: 4500,
+        status: "Active"
+      },
+      {
+        id: "rent-5",
+        tenantId: "ten-3",
+        bedSpaceId: "bed-6",
+        startDate: "2026-05-15",
+        endDate: "2026-08-31",
+        monthlyRate: 2500,
+        status: "Ended"
+      }
+    ],
+    payments: [
+      {
+        id: "pay-1",
+        rentalId: "rent-1",
+        tenantId: "ten-1",
+        amount: 3500,
+        paymentDate: "2026-10-03",
+        rentalPeriod: "2026-10",
+        reference: "GCASH-100231",
+        remarks: "October 2026 rent - full payment"
+      },
+      {
+        id: "pay-2",
+        rentalId: "rent-1",
+        tenantId: "ten-1",
+        amount: 3500,
+        paymentDate: "2026-11-04",
+        rentalPeriod: "2026-11",
+        reference: "GCASH-110442",
+        remarks: "November 2026 rent - full payment"
+      },
+      {
+        id: "pay-3",
+        rentalId: "rent-1",
+        tenantId: "ten-1",
+        amount: 3500,
+        paymentDate: "2026-12-01",
+        rentalPeriod: "2026-12",
+        reference: "CASH-20261201",
+        remarks: "December 2026 rent - full payment"
+      },
+      {
+        id: "pay-4",
+        rentalId: "rent-2",
+        tenantId: "ten-2",
+        amount: 3500,
+        paymentDate: "2026-10-05",
+        rentalPeriod: "2026-10",
+        reference: "BPI-882190",
+        remarks: "October 2026 rent"
+      },
+      {
+        id: "pay-5",
+        rentalId: "rent-2",
+        tenantId: "ten-2",
+        amount: 2000,
+        paymentDate: "2026-11-10",
+        rentalPeriod: "2026-11",
+        reference: "CASH-1110",
+        remarks: "Partial payment for November"
+      },
+      {
+        id: "pay-6",
+        rentalId: "rent-4",
+        tenantId: "ten-5",
+        amount: 4500,
+        paymentDate: "2026-11-02",
+        rentalPeriod: "2026-11",
+        reference: "MAYA-77412",
+        remarks: "November 2026 rent"
+      },
+      {
+        id: "pay-7",
+        rentalId: "rent-5",
+        tenantId: "ten-3",
+        amount: 10000,
+        paymentDate: "2026-08-30",
+        rentalPeriod: "2026-08",
+        reference: "CASH-0830",
+        remarks: "Settled May-August 2026 balance"
+      }
+    ],
+    users: [
+      {
+        id: "user-1",
+        username: "admin",
+        email: "admin@boardease.ph",
+        password: "admin123",
+        role: "admin",
+        tenantId: null,
+        fullName: "Elena Navarro (Owner)",
+        status: "Active"
+      },
+      {
+        id: "user-2",
+        username: "juan",
+        email: "juan.delacruz@boardease.ph",
+        password: "tenant123",
+        role: "tenant",
+        tenantId: "ten-1",
+        fullName: "Juan Dela Cruz",
+        status: "Active"
+      },
+      {
+        id: "user-3",
+        username: "maria",
+        email: "maria.santos@boardease.ph",
+        password: "tenant123",
+        role: "tenant",
+        tenantId: "ten-2",
+        fullName: "Maria Santos",
+        status: "Active"
+      },
+      {
+        id: "user-4",
+        username: "carlo",
+        email: "carlo.reyes@boardease.ph",
+        password: "tenant123",
+        role: "tenant",
+        tenantId: "ten-3",
+        fullName: "Carlo Reyes",
+        status: "Inactive"
+      },
+      {
+        id: "user-5",
+        username: "bea",
+        email: "bea.mendoza@boardease.ph",
+        password: "tenant123",
+        role: "tenant",
+        tenantId: "ten-4",
+        fullName: "Bea Mendoza",
+        status: "Active"
+      }
+    ]
+  };
+
+  function clone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function loadDb() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      const initial = clone(SEED_DATA);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+      return initial;
+    }
+    try {
+      const parsed = JSON.parse(raw);
+      return {
+        rooms: Array.isArray(parsed.rooms) ? parsed.rooms : [],
+        bedspaces: Array.isArray(parsed.bedspaces) ? parsed.bedspaces : [],
+        tenants: Array.isArray(parsed.tenants) ? parsed.tenants : [],
+        rentals: Array.isArray(parsed.rentals) ? parsed.rentals : [],
+        payments: Array.isArray(parsed.payments) ? parsed.payments : [],
+        users: Array.isArray(parsed.users) ? parsed.users : []
+      };
+    } catch (e) {
+      const fallback = clone(SEED_DATA);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(fallback));
+      return fallback;
+    }
+  }
+
+  function saveDb(db) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  }
+
+  function generateId(prefix) {
+    return prefix + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
+  }
+
+  function countInclusiveMonths(startDateStr, endDateStr) {
+    const start = new Date(startDateStr + "T00:00:00");
+    const end = endDateStr ? new Date(endDateStr + "T00:00:00") : new Date();
+    if (isNaN(start.getTime()) || isNaN(end.getTime())) return 1;
+    const months = (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth()) + 1;
+    return Math.max(1, months);
+  }
+
+  const DataService = {
+    resetToSeed() {
+      const seeded = clone(SEED_DATA);
+      saveDb(seeded);
+      return seeded;
+    },
+
+    /* ---------------- USERS & AUTH ---------------- */
+    getUsers() {
+      return loadDb().users;
+    },
+
+    findUserByCredential(identifier) {
+      const key = String(identifier || "").trim().toLowerCase();
+      return loadDb().users.find(
+        (u) => u.username.toLowerCase() === key || u.email.toLowerCase() === key
+      ) || null;
+    },
+
+    addUser(userInput) {
+      const db = loadDb();
+      const username = String(userInput.username || "").trim();
+      const email = String(userInput.email || "").trim();
+      if (!username || !email || !userInput.password) {
+        throw new Error("Username, email, and password are required.");
+      }
+      const duplicate = db.users.some(
+        (u) =>
+          u.username.toLowerCase() === username.toLowerCase() ||
+          u.email.toLowerCase() === email.toLowerCase()
+      );
+      if (duplicate) {
+        throw new Error("Username or email already exists.");
+      }
+      const newUser = {
+        id: generateId("user"),
+        username,
+        email,
+        password: String(userInput.password),
+        role: userInput.role === "admin" ? "admin" : "tenant",
+        tenantId: userInput.role === "tenant" ? (userInput.tenantId || null) : null,
+        fullName: String(userInput.fullName || username).trim(),
+        status: userInput.status === "Inactive" ? "Inactive" : "Active"
+      };
+      db.users.push(newUser);
+      saveDb(db);
+      return newUser;
+    },
+
+    updateUser(id, updates) {
+      const db = loadDb();
+      const idx = db.users.findIndex((u) => u.id === id);
+      if (idx === -1) throw new Error("User account not found.");
+      const username = String(updates.username || db.users[idx].username).trim();
+      const email = String(updates.email || db.users[idx].email).trim();
+      const duplicate = db.users.some(
+        (u) =>
+          u.id !== id &&
+          (u.username.toLowerCase() === username.toLowerCase() ||
+            u.email.toLowerCase() === email.toLowerCase())
+      );
+      if (duplicate) {
+        throw new Error("Another account already uses that username or email.");
+      }
+      db.users[idx] = {
+        ...db.users[idx],
+        username,
+        email,
+        fullName: String(updates.fullName ?? db.users[idx].fullName).trim(),
+        role: updates.role ? (updates.role === "admin" ? "admin" : "tenant") : db.users[idx].role,
+        tenantId:
+          (updates.role || db.users[idx].role) === "tenant"
+            ? (updates.tenantId !== undefined ? updates.tenantId : db.users[idx].tenantId)
+            : null,
+        status: updates.status || db.users[idx].status,
+        password: updates.password ? String(updates.password) : db.users[idx].password
+      };
+      saveDb(db);
+      return db.users[idx];
+    },
+
+    toggleUserStatus(id) {
+      const db = loadDb();
+      const user = db.users.find((u) => u.id === id);
+      if (!user) throw new Error("User account not found.");
+      user.status = user.status === "Active" ? "Inactive" : "Active";
+      saveDb(db);
+      return user;
+    },
+
+    /* ---------------- TENANTS ---------------- */
+    getTenants() {
+      return loadDb().tenants;
+    },
+
+    getTenantById(id) {
+      return loadDb().tenants.find((t) => t.id === id) || null;
+    },
+
+    addTenant(tenantInput) {
+      const db = loadDb();
+      const firstName = String(tenantInput.firstName || "").trim();
+      const lastName = String(tenantInput.lastName || "").trim();
+      const contactNumber = String(tenantInput.contactNumber || "").trim();
+      const address = String(tenantInput.address || "").trim();
+      const registrationDate = tenantInput.registrationDate || new Date().toISOString().slice(0, 10);
+      if (!firstName || !lastName || !contactNumber || !address) {
+        throw new Error("All tenant fields are required.");
+      }
+      const newTenant = {
+        id: generateId("ten"),
+        firstName,
+        lastName,
+        contactNumber,
+        address,
+        registrationDate,
+        status: tenantInput.status === "Inactive" ? "Inactive" : "Active"
+      };
+      db.tenants.push(newTenant);
+      saveDb(db);
+      return newTenant;
+    },
+
+    updateTenant(id, updates) {
+      const db = loadDb();
+      const idx = db.tenants.findIndex((t) => t.id === id);
+      if (idx === -1) throw new Error("Tenant not found.");
+      db.tenants[idx] = {
+        ...db.tenants[idx],
+        firstName: String(updates.firstName ?? db.tenants[idx].firstName).trim(),
+        lastName: String(updates.lastName ?? db.tenants[idx].lastName).trim(),
+        contactNumber: String(updates.contactNumber ?? db.tenants[idx].contactNumber).trim(),
+        address: String(updates.address ?? db.tenants[idx].address).trim(),
+        registrationDate: updates.registrationDate || db.tenants[idx].registrationDate,
+        status: updates.status || db.tenants[idx].status
+      };
+      saveDb(db);
+      return db.tenants[idx];
+    },
+
+    /* ---------------- ROOMS ---------------- */
+    getRooms() {
+      return loadDb().rooms;
+    },
+
+    getRoomById(id) {
+      return loadDb().rooms.find((r) => r.id === id) || null;
+    },
+
+    addRoom(roomInput) {
+      const db = loadDb();
+      const roomNumber = String(roomInput.roomNumber || "").trim().toUpperCase();
+      const description = String(roomInput.description || "").trim();
+      const capacity = Number(roomInput.capacity);
+      if (!roomNumber || !description || isNaN(capacity) || capacity < 1) {
+        throw new Error("Valid room number, description, and capacity (>= 1) are required.");
+      }
+      if (db.rooms.some((r) => r.roomNumber.toUpperCase() === roomNumber)) {
+        throw new Error("Room number already exists.");
+      }
+      const newRoom = {
+        id: generateId("room"),
+        roomNumber,
+        description,
+        capacity,
+        status: roomInput.status === "Unavailable" ? "Unavailable" : "Available"
+      };
+      db.rooms.push(newRoom);
+      saveDb(db);
+      return newRoom;
+    },
+
+    updateRoom(id, updates) {
+      const db = loadDb();
+      const idx = db.rooms.findIndex((r) => r.id === id);
+      if (idx === -1) throw new Error("Room not found.");
+      const roomNumber = String(updates.roomNumber ?? db.rooms[idx].roomNumber).trim().toUpperCase();
+      if (db.rooms.some((r) => r.id !== id && r.roomNumber.toUpperCase() === roomNumber)) {
+        throw new Error("Another room already uses that room number.");
+      }
+      const capacity = updates.capacity !== undefined ? Number(updates.capacity) : db.rooms[idx].capacity;
+      if (isNaN(capacity) || capacity < 1) {
+        throw new Error("Room capacity must be at least 1.");
+      }
+      db.rooms[idx] = {
+        ...db.rooms[idx],
+        roomNumber,
+        description: String(updates.description ?? db.rooms[idx].description).trim(),
+        capacity,
+        status: updates.status || db.rooms[idx].status
+      };
+      saveDb(db);
+      return db.rooms[idx];
+    },
+
+    /* ---------------- BED SPACES ---------------- */
+    getBedSpaces() {
+      return loadDb().bedspaces;
+    },
+
+    getBedSpaceById(id) {
+      return loadDb().bedspaces.find((b) => b.id === id) || null;
+    },
+
+    generateNextBedLabel(roomId) {
+      const db = loadDb();
+      const room = db.rooms.find((r) => r.id === roomId);
+      if (!room) return "";
+      const existing = db.bedspaces.filter((b) => b.roomId === roomId);
+      let index = existing.length + 1;
+      let candidate = `${room.roomNumber}-B${index}`;
+      while (db.bedspaces.some((b) => b.bedLabel.toUpperCase() === candidate.toUpperCase())) {
+        index += 1;
+        candidate = `${room.roomNumber}-B${index}`;
+      }
+      return candidate;
+    },
+
+    addBedSpace(bedInput) {
+      const db = loadDb();
+      const room = db.rooms.find((r) => r.id === bedInput.roomId);
+      if (!room) throw new Error("Selected room does not exist.");
+      const bedLabel = String(bedInput.bedLabel || this.generateNextBedLabel(room.id)).trim().toUpperCase();
+      const monthlyRate = Number(bedInput.monthlyRate);
+      if (!bedLabel || isNaN(monthlyRate) || monthlyRate < 0) {
+        throw new Error("Valid bed label and non-negative monthly rate are required.");
+      }
+      if (db.bedspaces.some((b) => b.bedLabel.toUpperCase() === bedLabel)) {
+        throw new Error("Bed label already exists.");
+      }
+      const newBed = {
+        id: generateId("bed"),
+        roomId: room.id,
+        bedLabel,
+        monthlyRate,
+        status: ["Available", "Occupied", "Unavailable"].includes(bedInput.status)
+          ? bedInput.status
+          : "Available"
+      };
+      db.bedspaces.push(newBed);
+      saveDb(db);
+      return newBed;
+    },
+
+    updateBedSpace(id, updates) {
+      const db = loadDb();
+      const idx = db.bedspaces.findIndex((b) => b.id === id);
+      if (idx === -1) throw new Error("Bed space not found.");
+      const bedLabel = String(updates.bedLabel ?? db.bedspaces[idx].bedLabel).trim().toUpperCase();
+      if (db.bedspaces.some((b) => b.id !== id && b.bedLabel.toUpperCase() === bedLabel)) {
+        throw new Error("Another bed space already uses that label.");
+      }
+      const monthlyRate =
+        updates.monthlyRate !== undefined ? Number(updates.monthlyRate) : db.bedspaces[idx].monthlyRate;
+      if (isNaN(monthlyRate) || monthlyRate < 0) {
+        throw new Error("Monthly rate must be a non-negative number.");
+      }
+      const hasActiveRental = db.rentals.some((r) => r.bedSpaceId === id && r.status === "Active");
+      if (hasActiveRental && updates.status && updates.status !== "Occupied") {
+        throw new Error("Cannot change status of a bed space with an active rental.");
+      }
+      db.bedspaces[idx] = {
+        ...db.bedspaces[idx],
+        roomId: updates.roomId || db.bedspaces[idx].roomId,
+        bedLabel,
+        monthlyRate,
+        status: updates.status || db.bedspaces[idx].status
+      };
+      saveDb(db);
+      return db.bedspaces[idx];
+    },
+
+    /* ---------------- RENTALS ---------------- */
+    getRentals() {
+      return loadDb().rentals;
+    },
+
+    getActiveRentals() {
+      return loadDb().rentals.filter((r) => r.status === "Active");
+    },
+
+    assignBedSpace(rentalInput) {
+      const db = loadDb();
+      const tenant = db.tenants.find((t) => t.id === rentalInput.tenantId);
+      if (!tenant) throw new Error("Selected tenant does not exist.");
+      if (tenant.status !== "Active") {
+        throw new Error("Only Active tenants can be assigned a bed space.");
+      }
+      const bed = db.bedspaces.find((b) => b.id === rentalInput.bedSpaceId);
+      if (!bed) throw new Error("Selected bed space does not exist.");
+      if (bed.status !== "Available") {
+        throw new Error("Only Available bed spaces can be assigned.");
+      }
+      const bedHasActive = db.rentals.some(
+        (r) => r.bedSpaceId === bed.id && r.status === "Active"
+      );
+      if (bedHasActive) {
+        throw new Error("This bed space already has an active rental assignment.");
+      }
+      const startDate = rentalInput.startDate;
+      if (!startDate) throw new Error("Rental start date is required.");
+      const monthlyRate = Number(rentalInput.monthlyRate);
+      if (isNaN(monthlyRate) || monthlyRate < 0) {
+        throw new Error("Monthly rate must be a non-negative number.");
+      }
+
+      const newRental = {
+        id: generateId("rent"),
+        tenantId: tenant.id,
+        bedSpaceId: bed.id,
+        startDate,
+        endDate: null,
+        monthlyRate,
+        status: "Active"
+      };
+      db.rentals.push(newRental);
+      bed.status = "Occupied";
+      saveDb(db);
+      return newRental;
+    },
+
+    endRental(rentalId, endDate) {
+      const db = loadDb();
+      const rental = db.rentals.find((r) => r.id === rentalId);
+      if (!rental) throw new Error("Rental assignment not found.");
+      if (rental.status !== "Active") {
+        throw new Error("This rental assignment has already ended.");
+      }
+      if (!endDate) throw new Error("Move-out date is required.");
+      if (endDate < rental.startDate) {
+        throw new Error("Move-out date cannot be earlier than the rental start date.");
+      }
+      rental.endDate = endDate;
+      rental.status = "Ended";
+
+      const bed = db.bedspaces.find((b) => b.id === rental.bedSpaceId);
+      if (bed && bed.status !== "Unavailable") {
+        bed.status = "Available";
+      }
+      saveDb(db);
+      return rental;
+    },
+
+    /* ---------------- PAYMENTS ---------------- */
+    getPayments() {
+      return loadDb().payments;
+    },
+
+    recordPayment(paymentInput) {
+      const db = loadDb();
+      const rental = db.rentals.find((r) => r.id === paymentInput.rentalId);
+      if (!rental) throw new Error("A valid rental assignment is required.");
+      const amount = Number(paymentInput.amount);
+      if (isNaN(amount) || amount <= 0) {
+        throw new Error("Payment amount must be greater than 0.");
+      }
+      if (!paymentInput.paymentDate) {
+        throw new Error("Payment date is required.");
+      }
+      if (!paymentInput.rentalPeriod) {
+        throw new Error("Rental period is required.");
+      }
+      const newPayment = {
+        id: generateId("pay"),
+        rentalId: rental.id,
+        tenantId: rental.tenantId,
+        amount,
+        paymentDate: paymentInput.paymentDate,
+        rentalPeriod: paymentInput.rentalPeriod,
+        reference: String(paymentInput.reference || "").trim(),
+        remarks: String(paymentInput.remarks || "").trim()
+      };
+      db.payments.push(newPayment);
+      saveDb(db);
+      return newPayment;
+    },
+
+    /* ---------------- COMPUTED SUMMARIES ---------------- */
+    getRentalBalanceSummary(rentalId) {
+      const db = loadDb();
+      const rental = db.rentals.find((r) => r.id === rentalId);
+      if (!rental) return { totalCharge: 0, totalPaid: 0, balance: 0, status: "Unpaid", months: 0 };
+      const months = countInclusiveMonths(rental.startDate, rental.endDate);
+      const totalCharge = months * Number(rental.monthlyRate || 0);
+      const totalPaid = db.payments
+        .filter((p) => p.rentalId === rental.id)
+        .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+      const balance = Math.max(0, totalCharge - totalPaid);
+      let status = "Unpaid";
+      if (totalCharge === 0 || balance === 0) {
+        status = "Paid";
+      } else if (totalPaid > 0) {
+        status = "Partial";
+      }
+      return { totalCharge, totalPaid, balance, status, months };
+    },
+
+    getTenantBalanceSummary(tenantId) {
+      const db = loadDb();
+      const tenantRentals = db.rentals.filter((r) => r.tenantId === tenantId);
+      let totalCharge = 0;
+      let totalPaid = 0;
+      tenantRentals.forEach((r) => {
+        const s = this.getRentalBalanceSummary(r.id);
+        totalCharge += s.totalCharge;
+        totalPaid += s.totalPaid;
+      });
+      const balance = Math.max(0, totalCharge - totalPaid);
+      let status = "Unpaid";
+      if (tenantRentals.length === 0) {
+        status = "Paid";
+      } else if (totalCharge === 0 || balance === 0) {
+        status = "Paid";
+      } else if (totalPaid > 0) {
+        status = "Partial";
+      }
+      return { totalCharge, totalPaid, balance, status };
+    },
+
+    getDashboardStats() {
+      const db = loadDb();
+      const totalRooms = db.rooms.length;
+      const totalBeds = db.bedspaces.length;
+      const occupiedBeds = db.bedspaces.filter((b) => b.status === "Occupied").length;
+      const availableBeds = db.bedspaces.filter((b) => b.status === "Available").length;
+      const unavailableBeds = db.bedspaces.filter((b) => b.status === "Unavailable").length;
+      const activeTenants = db.tenants.filter((t) => t.status === "Active").length;
+      const totalCollected = db.payments.reduce((sum, p) => sum + Number(p.amount || 0), 0);
+      const totalOutstanding = db.rentals.reduce((sum, r) => {
+        return sum + this.getRentalBalanceSummary(r.id).balance;
+      }, 0);
+
+      return {
+        totalRooms,
+        totalBeds,
+        occupiedBeds,
+        availableBeds,
+        unavailableBeds,
+        activeTenants,
+        totalCollected,
+        totalOutstanding
+      };
+    }
+  };
+
+  global.DataService = DataService;
+})(window);

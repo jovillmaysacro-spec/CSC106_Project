@@ -1,0 +1,20 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "BoardEaseApplication",
+      "request": "launch",
+      "mainClass": "com.boardease.BoardEaseApplication",
+      "projectName": "com.boardease-boardease-backend"
+    },
+    {
+      "type": "java",
+      "name": "Run BoardEaseApplication",
+      "request": "launch",
+      "mainClass": "com.boardease.BoardEaseApplication",
+      "projectName": "boardease-backend",
+      "console": "internalConsole"
+    }
+  ]
+}
