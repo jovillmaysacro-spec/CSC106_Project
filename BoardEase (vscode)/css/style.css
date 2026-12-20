@@ -9,9 +9,9 @@
   --be-primary-light: #2c5282;
   /*--be-accent: #0d9488;*/
   /*--be-accent-hover: #0f766e;*/
-  --be-bg: #4353FFCF;
-  --be-surface: #ffffff;
-  --be-border: #e5e7eb;
+  --be-bg: #4353ffd2;
+  --be-surface: #c6bae2;
+  /*--be-border: #e5e7eb;*/
   --be-text: #172033;
   --be-muted: #6b7280;
   --be-sidebar-width: 260px;
@@ -201,7 +201,7 @@ body {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.5);
+  background:#663399;
   z-index: 1035;
 }
 
