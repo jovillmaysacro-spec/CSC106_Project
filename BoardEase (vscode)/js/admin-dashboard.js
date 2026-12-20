@@ -70,13 +70,19 @@
       )
       .join("");
 
-    document.getElementById("totalCollectedVal").textContent = window.UIHelpers.formatCurrency(
-      stats.totalCollected
-    );
-    document.getElementById("totalOutstandingVal").textContent = window.UIHelpers.formatCurrency(
-      stats.totalOutstanding
-    );
+    const totalCollectedVal = document.getElementById("totalCollectedVal");
+if (totalCollectedVal) {
+  totalCollectedVal.textContent = window.UIHelpers.formatCurrency(
+    stats.totalCollected
+  );
+}
 
+const totalOutstandingVal = document.getElementById("totalOutstandingVal");
+if (totalOutstandingVal) {
+  totalOutstandingVal.textContent = window.UIHelpers.formatCurrency(
+    stats.totalOutstanding
+  );
+}
     // Occupancy Donut Chart
     const ctx = document.getElementById("occupancyChart");
     if (ctx && window.Chart) {
