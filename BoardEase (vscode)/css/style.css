@@ -3,13 +3,15 @@
    Shared Stylesheet (Bootstrap 5 Companion)
    ========================================================================== */
 
+@import url("https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@700&display=swap");
+
 :root {
   --be-primary: #4e4cca;
   --be-primary-hover: #1d4ed8;
   --be-primary-light: #2c5282;
   /*--be-accent: #0d9488;*/
   /*--be-accent-hover: #0f766e;*/
-  --be-bg: #5d65c5d2;
+  --be-bg: #515EEA;
   --be-surface: #b8aad8;
   /*--be-border: #e5e7eb;*/
   --be-text: #172033;
@@ -54,34 +56,59 @@ body {
   padding: 1.5rem;
 }
 
-
-
 .login-card {
   width: 100%;
   max-width: 440px;
   border: none;
   border-radius: 1rem;
-  box-shadow: 0 20px 45px rgba(108, 58, 150, 0.596);
+  box-shadow: 0 20px 45px #ffffff;
   overflow: hidden;
 }
 
 .login-brand {
-  background-color: var(--be-primary);
+  background-color: #515EEA;
   color: #ffffff;
   padding: 2rem 1.75rem 1.5rem;
   text-align: center;
+}
+
+.brand-wordmark {
+  font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.brand-script-e {
+  font-family: "Great Vibes", "Brush Script MT", cursive;
+  font-weight: 400;
+  font-size: 1.25em;
+  line-height: 1;
+  display: inline-block;
+  margin-right: 0.02em;
 }
 
 .login-brand-icon {
   width: 56px;
   height: 56px;
   border-radius: 14px;
-  background: rgba(116, 11, 11, 0.14);
+  background: #515EEA;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: 1.75rem;
   margin-bottom: 0.75rem;
+}
+
+.login-card .btn-primary {
+  background-color: #515EEA;
+  border-color: #515EEA;
+}
+
+.login-card .btn-primary:hover,
+.login-card .btn-primary:focus,
+.login-card .btn-primary:active {
+  background-color: #434fd6;
+  border-color: #434fd6;
 }
 
 /* ---------- App Shell (Sidebar + Main) ---------- */
