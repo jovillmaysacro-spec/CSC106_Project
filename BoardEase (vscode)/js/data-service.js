@@ -8,7 +8,7 @@
 (function (global) {
   "use strict";
 
-  const STORAGE_KEY = "boardease_data_v1";
+  const STORAGE_KEY = "boardease_data_v2";
 
   const SEED_DATA = {
     rooms: [
@@ -157,45 +157,115 @@
       }
       
     ],
-     rooms: [
-  { id: "room-1", roomNumber: "101", roomType: "1F", description: "1F Room", capacity: 6, monthlyRate: 1500, status: "Available" },
-  { id: "room-2", roomNumber: "102", roomType: "1F", description: "1F Room", capacity: 6, monthlyRate: 1500, status: "Available" },
-  { id: "room-3", roomNumber: "103", roomType: "1F", description: "1F Room", capacity: 6, monthlyRate: 1500, status: "Available" },
-  { id: "room-4", roomNumber: "104", roomType: "1F", description: "1F Room", capacity: 6, monthlyRate: 1500, status: "Unavailable" },
-
-  { id: "room-5", roomNumber: "105", roomType: "2F", description: "2F Room", capacity: 4, monthlyRate: 1500, status: "Available" },
-  { id: "room-6", roomNumber: "106", roomType: "2F", description: "2F Room", capacity: 4, monthlyRate: 1500, status: "Available" },
-  { id: "room-7", roomNumber: "107", roomType: "2F", description: "2F Room", capacity: 4, monthlyRate: 1500, status: "Available" },
-  { id: "room-8", roomNumber: "108", roomType: "2F", description: "2F Room", capacity: 4, monthlyRate: 1500, status: "Available" },
-  { id: "room-9", roomNumber: "109", roomType: "2F", description: "2F Room", capacity: 4, monthlyRate: 1500, status: "Available" },
-  { id: "room-10", roomNumber: "110", roomType: "2F", description: "2F Room", capacity: 4, monthlyRate: 1500, status: "Available" },
-  { id: "room-11", roomNumber: "111", roomType: "2F", description: "2F Room", capacity: 4, monthlyRate: 1500, status: "Available" },
-  { id: "room-12", roomNumber: "112", roomType: "2F", description: "2F Room", capacity: 4, monthlyRate: 1500, status: "Available" },
-
-  { id: "room-13", roomNumber: "EXT-1", roomType: "EXT", description: "Extension room", capacity: 4, monthlyRate: 1200, status: "Available" },
-  { id: "room-14", roomNumber: "EXT-2", roomType: "EXT", description: "Extension room", capacity: 4, monthlyRate: 1200, status: "Available" },
-  { id: "room-15", roomNumber: "EXT-3", roomType: "EXT", description: "Extension room", capacity: 4, monthlyRate: 1200, status: "Available" }
-    
-    ],
+     
 
     bedspaces: [
 
+      /**FIRST FLOOR BEDS */      
       //*FIRST FLOOR ROOM 1: BEDS*//
-      { id: "bed-1", roomId: "room-1", bedLabel: "101-B1", monthlyRate: 1500, status: "Available" },
-      { id: "bed-2", roomId:"room-1", bedLabel:"101-B2", monthlyRate: 1500, status: "Available"  },
+      { id: "bed-1", roomId: "room-1", bedLabel: "101-B1", monthlyRate: 1500, status: "Occupied" },
+      { id: "bed-2", roomId:"room-1", bedLabel:"101-B2", monthlyRate: 1500, status: "Occupied"  },
       { id: "bed-3", roomId:"room-1", bedLabel:"101-B3", monthlyRate: 1500, status: "Available"  },
       { id: "bed-4", roomId:"room-1", bedLabel:"101-B4", monthlyRate: 1500, status: "Available"  }, 
-      { id: "bed-5", roomId:"room-1", bedLabel:"101-B5", monthlyRate: 1500, status: "Available"  },
+      { id: "bed-5", roomId:"room-1", bedLabel:"101-B5", monthlyRate: 1500, status: "Occupied"  },
       { id: "bed-6", roomId:"room-1", bedLabel:"101-B6", monthlyRate: 1500, status: "Available"  }, 
 
-      /*SECOND FLOOR BEDS*/
-     { id: "bed-6", roomId:"room-6", bedLabel:"102-B1", monthlyRate: 1500, status: "Available"  },  
+      /*FIRST FLOOR ROOM 2: BEDS*/
+     { id: "bed-7", roomId:"room-2", bedLabel:"102-B1", monthlyRate: 1500, status: "Available"  },  
+     { id: "bed-8", roomId:"room-2", bedLabel:"102-B2", monthlyRate: 1500, status: "Available"  },  
+     { id: "bed-9", roomId:"room-2", bedLabel:"102-B3", monthlyRate: 1500, status: "Occupied"  },  
+     { id: "bed-10", roomId:"room-2", bedLabel:"102-B4", monthlyRate: 1500, status: "Available"  },  
+     { id: "bed-11", roomId:"room-2", bedLabel:"102-B5", monthlyRate: 1500, status: "Available"  },  
+     { id: "bed-12", roomId:"room-2", bedLabel:"102-B6", monthlyRate: 1500, status: "Available"  },  
+       
+      /*FIRST FLOOR ROOM 3: BEDS*/
+     { id: "bed-13", roomId:"room-3", bedLabel:"103-B1", monthlyRate: 1500, status: "Available"  },  
+     { id: "bed-14", roomId:"room-3", bedLabel:"103-B2", monthlyRate: 1500, status: "Available"  },  
+     { id: "bed-15", roomId:"room-3", bedLabel:"103-B3", monthlyRate: 1500, status: "Available"  },  
+     { id: "bed-16", roomId:"room-3", bedLabel:"103-B4", monthlyRate: 1500, status: "Available"  },  
+     { id: "bed-17", roomId:"room-3", bedLabel:"103-B5", monthlyRate: 1500, status: "Available"  },  
+     { id: "bed-18", roomId:"room-3", bedLabel:"103-B6", monthlyRate: 1500, status: "Available"  },   
 
-      
+      /*FIRST FLOOR ROOM 4: BEDS */
+     { id: "bed-19", roomId:"room-4", bedLabel:"104-B1", monthlyRate: 1500, status: "Unavailable"  },  
+     { id: "bed-20", roomId:"room-4", bedLabel:"104-B2", monthlyRate: 1500, status: "Unavailable"  },  
+     { id: "bed-21", roomId:"room-4", bedLabel:"104-B3", monthlyRate: 1500, status: "Unavailable"  },  
+     { id: "bed-22", roomId:"room-4", bedLabel:"104-B4", monthlyRate: 1500, status: "Unavailable"  },  
+     { id: "bed-23", roomId:"room-4", bedLabel:"104-B5", monthlyRate: 1500, status: "Unavailable"  },  
+     { id: "bed-24", roomId:"room-4", bedLabel:"104-B6", monthlyRate: 1500, status: "Unavailable"  }, 
+
+
+
+      /*SECOND FLOOR BEDS */
+      /*SECOND FLOOR ROOM 1 BEDS */
+     { id: "bed-25", roomId:"room-5", bedLabel:"201-B1", monthlyRate: 1500, status: "Available"  },  
+     { id: "bed-26", roomId:"room-5", bedLabel:"201-B2", monthlyRate: 1500, status: "Available"  },  
+     { id: "bed-27", roomId:"room-5", bedLabel:"201-B3", monthlyRate: 1500, status: "Available"  },  
+     { id: "bed-28", roomId:"room-5", bedLabel:"201-B4", monthlyRate: 1500, status: "Available"  },  
+
+    /*SECOND FLOOR ROOM 2 BEDS */
+     { id: "bed-29", roomId:"room-6", bedLabel:"202-B1", monthlyRate: 1500, status: "Available"  },  
+     { id: "bed-30", roomId:"room-6", bedLabel:"202-B2", monthlyRate: 1500, status: "Available"  },  
+     { id: "bed-31", roomId:"room-6", bedLabel:"202-B3", monthlyRate: 1500, status: "Available"  },  
+     { id: "bed-32", roomId:"room-6", bedLabel:"202-B4", monthlyRate: 1500, status: "Available"  },  
+
+    /*SECOND FLOOR ROOM 3 BEDS */
+     { id: "bed-33", roomId:"room-7", bedLabel:"203-B1", monthlyRate: 1500, status: "Available"  },  
+     { id: "bed-34", roomId:"room-7", bedLabel:"203-B2", monthlyRate: 1500, status: "Available"  },  
+     { id: "bed-35", roomId:"room-7", bedLabel:"203-B3", monthlyRate: 1500, status: "Available"  },  
+     { id: "bed-36", roomId:"room-7", bedLabel:"203-B4", monthlyRate: 1500, status: "Available"  },  
+
+    /*SECOND FLOOR ROOM 4 BEDS */
+    { id: "bed-37", roomId:"room-8", bedLabel:"204-B1", monthlyRate: 1500, status: "Available"  },  
+    { id: "bed-38", roomId:"room-8", bedLabel:"204-B2", monthlyRate: 1500, status: "Available"  },  
+    { id: "bed-39", roomId:"room-8", bedLabel:"204-B3", monthlyRate: 1500, status: "Available"  },  
+    { id: "bed-40", roomId:"room-8", bedLabel:"204-B4", monthlyRate: 1500, status: "Available"  },  
+
+       /*SECOND FLOOR ROOM 5 BEDS */
+    { id: "bed-41", roomId:"room-9", bedLabel:"205-B1", monthlyRate: 1500, status: "Available"  },  
+    { id: "bed-42", roomId:"room-9", bedLabel:"205-B2", monthlyRate: 1500, status: "Available"  },  
+    { id: "bed-43", roomId:"room-9", bedLabel:"205-B3", monthlyRate: 1500, status: "Available"  },  
+    { id: "bed-44", roomId:"room-9", bedLabel:"205-B4", monthlyRate: 1500, status: "Available"  },  
+
+       /*SECOND FLOOR ROOM 6 BEDS */
+    { id: "bed-45", roomId:"room-10", bedLabel:"206-B1", monthlyRate: 1500, status: "Available"  },  
+    { id: "bed-46", roomId:"room-10", bedLabel:"206-B2", monthlyRate: 1500, status: "Available"  },  
+    { id: "bed-47", roomId:"room-10", bedLabel:"206-B3", monthlyRate: 1500, status: "Available"  },  
+    { id: "bed-48", roomId:"room-10", bedLabel:"206-B4", monthlyRate: 1500, status: "Available"  },  
+
+      /*SECOND FLOOR ROOM 7 BEDS */
+    { id: "bed-49", roomId:"room-11", bedLabel:"207-B1", monthlyRate: 1500, status: "Available"  },  
+    { id: "bed-50", roomId:"room-11", bedLabel:"207-B2", monthlyRate: 1500, status: "Available"  },  
+    { id: "bed-51", roomId:"room-11", bedLabel:"207-B3", monthlyRate: 1500, status: "Available"  },  
+    { id: "bed-52", roomId:"room-11", bedLabel:"207-B4", monthlyRate: 1500, status: "Available"  },  
+   
+      /*SECOND FLOOR ROOM 8 BEDS */
+    { id: "bed-53", roomId:"room-12", bedLabel:"208-B1", monthlyRate: 1500, status: "Available"  },  
+    { id: "bed-54", roomId:"room-12", bedLabel:"208-B2", monthlyRate: 1500, status: "Available"  },  
+    { id: "bed-55", roomId:"room-12", bedLabel:"208-B3", monthlyRate: 1500, status: "Available"  },  
+    { id: "bed-56", roomId:"room-12", bedLabel:"208-B4", monthlyRate: 1500, status: "Available"  },  
 
 
 
 
+    /*EXT ROOM BEDS */
+    /*EXT ROOM 1 BEDS */
+     { id: "bed-57", roomId:"room-13", bedLabel:"EXT-1-B1", monthlyRate: 1200, status: "Available"  },  
+    { id: "bed-58", roomId:"room-13", bedLabel:"EXT-1-B2", monthlyRate: 1200, status: "Available"  },  
+    { id: "bed-59", roomId:"room-13", bedLabel:"EXT-1-B3", monthlyRate: 1200, status: "Available"  },  
+    { id: "bed-60", roomId:"room-13", bedLabel:"EXT-1-B4", monthlyRate: 1200, status: "Available"  },  
+
+    /*EXT ROOM 2 BEDS */
+    { id: "bed-61", roomId:"room-14", bedLabel:"EXT-2-B1", monthlyRate: 1200, status: "Available"  },  
+    { id: "bed-62", roomId:"room-14", bedLabel:"EXT-2-B2", monthlyRate: 1200, status: "Available"  },  
+    { id: "bed-63", roomId:"room-14", bedLabel:"EXT-2-B3", monthlyRate: 1200, status: "Available"  },  
+    { id: "bed-64", roomId:"room-14", bedLabel:"EXT-2-B4", monthlyRate: 1200, status: "Available"  },  
+
+     /*EXT ROOM 3 BEDS */
+    { id: "bed-65", roomId:"room-15", bedLabel:"EXT-3-B1", monthlyRate: 1200, status: "Available"  },  
+    { id: "bed-66", roomId:"room-15", bedLabel:"EXT-3-B2", monthlyRate: 1200, status: "Available"  },  
+    { id: "bed-67", roomId:"room-15", bedLabel:"EXT-3-B3", monthlyRate: 1200, status: "Available"  },  
+    { id: "bed-68", roomId:"room-15", bedLabel:"EXT-3-B4", monthlyRate: 1200, status: "Available"  }
 
     ],
 
@@ -253,7 +323,7 @@
         bedSpaceId: "bed-1",
         startDate: "2026-10-01",
         endDate: null,
-        monthlyRate: 3500,
+        monthlyRate: 1500,
         status: "Active"
       },
       {
@@ -262,7 +332,7 @@
         bedSpaceId: "bed-2",
         startDate: "2026-10-01",
         endDate: null,
-        monthlyRate: 3500,
+        monthlyRate: 1500,
         status: "Active"
       },
       {
@@ -271,7 +341,7 @@
         bedSpaceId: "bed-5",
         startDate: "2026-11-01",
         endDate: null,
-        monthlyRate: 2500,
+        monthlyRate: 1500,
         status: "Active"
       },
       {
@@ -280,7 +350,7 @@
         bedSpaceId: "bed-9",
         startDate: "2026-11-01",
         endDate: null,
-        monthlyRate: 4500,
+        monthlyRate: 1500,
         status: "Active"
       },
       {
@@ -289,7 +359,7 @@
         bedSpaceId: "bed-6",
         startDate: "2026-05-15",
         endDate: "2026-08-31",
-        monthlyRate: 2500,
+        monthlyRate: 1500,
         status: "Ended"
       }
     ],
@@ -298,7 +368,7 @@
         id: "pay-1",
         rentalId: "rent-1",
         tenantId: "ten-1",
-        amount: 3500,
+        amount: 1500,
         paymentDate: "2026-10-03",
         rentalPeriod: "2026-10",
         reference: "GCASH-100231",
@@ -308,7 +378,7 @@
         id: "pay-2",
         rentalId: "rent-1",
         tenantId: "ten-1",
-        amount: 3500,
+        amount: 1500,
         paymentDate: "2026-11-04",
         rentalPeriod: "2026-11",
         reference: "GCASH-110442",
@@ -318,7 +388,7 @@
         id: "pay-3",
         rentalId: "rent-1",
         tenantId: "ten-1",
-        amount: 3500,
+        amount: 1500,
         paymentDate: "2026-12-01",
         rentalPeriod: "2026-12",
         reference: "CASH-20261201",
@@ -328,7 +398,7 @@
         id: "pay-4",
         rentalId: "rent-2",
         tenantId: "ten-2",
-        amount: 3500,
+        amount: 1500,
         paymentDate: "2026-10-05",
         rentalPeriod: "2026-10",
         reference: "BPI-882190",
@@ -338,7 +408,7 @@
         id: "pay-5",
         rentalId: "rent-2",
         tenantId: "ten-2",
-        amount: 2000,
+        amount: 1500,
         paymentDate: "2026-11-10",
         rentalPeriod: "2026-11",
         reference: "CASH-1110",
@@ -348,7 +418,7 @@
         id: "pay-6",
         rentalId: "rent-4",
         tenantId: "ten-5",
-        amount: 4500,
+        amount: 1500,
         paymentDate: "2026-11-02",
         rentalPeriod: "2026-11",
         reference: "MAYA-77412",
@@ -358,7 +428,7 @@
         id: "pay-7",
         rentalId: "rent-5",
         tenantId: "ten-3",
-        amount: 10000,
+        amount: 1500,
         paymentDate: "2026-08-30",
         rentalPeriod: "2026-08",
         reference: "CASH-0830",
@@ -425,7 +495,7 @@
         type: "Reminder",
         rentalPeriod: "2026-12",
         dueDate: "2026-12-25",
-        amountDue: 3500,
+        amountDue: 1500,
         lateFee: 0,
         message: "Friendly reminder: Please settle your December 2026 rent on or before the due date.",
         status: "Pending",
@@ -641,6 +711,10 @@
       const roomNumber = String(roomInput.roomNumber || "").trim().toUpperCase();
       const description = String(roomInput.description || "").trim();
       const capacity = Number(roomInput.capacity);
+      const monthlyRate = Number(roomInput.monthlyRate);
+          if (isNaN(monthlyRate) || monthlyRate < 0) {
+          throw new Error("Monthly rate must be a non-negative number.");
+        }
       if (!roomNumber || !description || isNaN(capacity) || capacity < 1) {
         throw new Error("Valid room number, description, and capacity (>= 1) are required.");
       }
@@ -650,10 +724,14 @@
       const newRoom = {
         id: generateId("room"),
         roomNumber,
+        roomType: String(roomInput.roomType || "").trim(),
         description,
         capacity,
-        status: roomInput.status === "Unavailable" ? "Unavailable" : "Available"
-      };
+        monthlyRate: Number(roomInput.monthlyRate || 0),
+        status: roomInput.status === "Unavailable"
+        ? "Unavailable"
+        : "Available"
+    };
       db.rooms.push(newRoom);
       saveDb(db);
       return newRoom;
@@ -671,13 +749,23 @@
       if (isNaN(capacity) || capacity < 1) {
         throw new Error("Room capacity must be at least 1.");
       }
+      const monthlyRate = updates.monthlyRate !== undefined
+    ? Number(updates.monthlyRate)
+    : db.rooms[idx].monthlyRate;
+    if (isNaN(monthlyRate) || monthlyRate < 0) {
+        throw new Error("Monthly rate must be a non-negative number.");
+      }
       db.rooms[idx] = {
         ...db.rooms[idx],
-        roomNumber,
-        description: String(updates.description ?? db.rooms[idx].description).trim(),
-        capacity,
-        status: updates.status || db.rooms[idx].status
-      };
+              roomNumber,
+              roomType: String(updates.roomType ?? db.rooms[idx].roomType).trim(),
+              description: String(updates.description ?? db.rooms[idx].description).trim(),
+              capacity,
+              monthlyRate: updates.monthlyRate !== undefined
+              ? Number(updates.monthlyRate)
+              : db.rooms[idx].monthlyRate,
+              status: updates.status || db.rooms[idx].status
+};
       saveDb(db);
       return db.rooms[idx];
     },
@@ -717,6 +805,13 @@
       if (db.bedspaces.some((b) => b.bedLabel.toUpperCase() === bedLabel)) {
         throw new Error("Bed label already exists.");
       }
+      const roomBeds = db.bedspaces.filter(
+       (bed) => bed.roomId === room.id
+    );
+    if (roomBeds.length >= room.capacity) {
+        throw new Error(`Room ${room.roomNumber} has reached its capacity of ${room.capacity} bed(s).`
+    );
+}
       const newBed = {
         id: generateId("bed"),
         roomId: room.id,
@@ -734,16 +829,36 @@
     updateBedSpace(id, updates) {
       const db = loadDb();
       const idx = db.bedspaces.findIndex((b) => b.id === id);
-      if (idx === -1) throw new Error("Bed space not found.");
+      
+         if (idx === -1) {
+             throw new Error("Bed space not found.");
+        }
+
+      const roomId = updates.roomId || db.bedspaces[idx].roomId; 
+      const destinationRoom = db.rooms.find((room) => room.id === roomId);
+        if (!destinationRoom) {
+            throw new Error("Selected room does not exist.");
+            }
+
+      const room = db.rooms.find((r) => r.id === roomId);
+            if (!room) {  
+              throw new Error("Selected room does not exist.");
+              }
+      if (idx === -1) 
+        throw new Error("Bed space not found.");
+      
+      
       const bedLabel = String(updates.bedLabel ?? db.bedspaces[idx].bedLabel).trim().toUpperCase();
       if (db.bedspaces.some((b) => b.id !== id && b.bedLabel.toUpperCase() === bedLabel)) {
-        throw new Error("Another bed space already uses that label.");
-      }
-      const monthlyRate =
-        updates.monthlyRate !== undefined ? Number(updates.monthlyRate) : db.bedspaces[idx].monthlyRate;
+              throw new Error("Another bed space already uses that label.");
+            }
+
+
+      const monthlyRate = updates.monthlyRate !== undefined ? Number(updates.monthlyRate) : db.bedspaces[idx].monthlyRate;
       if (isNaN(monthlyRate) || monthlyRate < 0) {
-        throw new Error("Monthly rate must be a non-negative number.");
-      }
+              throw new Error("Monthly rate must be a non-negative number.");
+             }
+
       const hasActiveRental = db.rentals.some((r) => r.bedSpaceId === id && r.status === "Active");
       if (hasActiveRental && updates.status && updates.status !== "Occupied") {
         throw new Error("Cannot change status of a bed space with an active rental.");
@@ -770,16 +885,26 @@
 
     assignBedSpace(rentalInput) {
       const db = loadDb();
+     
+
       const tenant = db.tenants.find((t) => t.id === rentalInput.tenantId);
-      if (!tenant) throw new Error("Selected tenant does not exist.");
+      if (!tenant) 
+        throw new Error("Selected tenant does not exist.");
       if (tenant.status !== "Active") {
         throw new Error("Only Active tenants can be assigned a bed space.");
       }
+      
       const bed = db.bedspaces.find((b) => b.id === rentalInput.bedSpaceId);
-      if (!bed) throw new Error("Selected bed space does not exist.");
+      if (!bed) 
+        throw new Error("Selected bed space does not exist.");
       if (bed.status !== "Available") {
         throw new Error("Only Available bed spaces can be assigned.");
       }
+       const room = db.rooms.find((r) => r.id === bed.roomId);
+      if (!room || room.status === "Unavailable") {
+          throw new Error("Beds in this room are unavailable.");  
+      } 
+
       const bedHasActive = db.rentals.some(
         (r) => r.bedSpaceId === bed.id && r.status === "Active"
       );
@@ -792,6 +917,8 @@
       if (isNaN(monthlyRate) || monthlyRate < 0) {
         throw new Error("Monthly rate must be a non-negative number.");
       }
+
+      
 
       const newRental = {
         id: generateId("rent"),
