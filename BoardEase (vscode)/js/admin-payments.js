@@ -20,6 +20,7 @@
     const payAmountInput = document.getElementById("payAmountInput");
     const payDateInput = document.getElementById("payDateInput");
     const payPeriodInput = document.getElementById("payPeriodInput");
+    const payMethodSelect = document.getElementById("payMethodSelect");
     const payRefInput = document.getElementById("payRefInput");
     const payRemarksInput = document.getElementById("payRemarksInput");
 
@@ -28,8 +29,21 @@
     const filterPeriod = document.getElementById("filterPayPeriod");
 
     const balancesBody = document.getElementById("tenantBalancesBody");
+    const noticesBody = document.getElementById("noticesTableBody");
     const historyBody = document.getElementById("paymentHistoryBody");
     const detailModal = new bootstrap.Modal(document.getElementById("paymentDetailModal"));
+
+    const sendReminderModal = new bootstrap.Modal(document.getElementById("sendReminderModal"));
+    const sendReminderForm = document.getElementById("sendReminderForm");
+    const remTenantSelect = document.getElementById("remTenantSelect");
+    const remRentalSelect = document.getElementById("remRentalSelect");
+    const remPeriodInput = document.getElementById("remPeriodInput");
+    const remDueDateInput = document.getElementById("remDueDateInput");
+    const remAmountInput = document.getElementById("remAmountInput");
+    const remMessageInput = document.getElementById("remMessageInput");
+
+    const markOverdueModal = new bootstrap.Modal(document.getElementById("markOverdueModal"));
+    const markOverdueForm = document.getElementById("markOverdueForm");
 
     function populateTenantSelectors() {
       const tenants = window.DataService.getTenants();
@@ -45,6 +59,8 @@
               `<option value="${window.UIHelpers.escapeHtml(t.id)}">${window.UIHelpers.escapeHtml(t.firstName + " " + t.lastName)}</option>`
           )
           .join("");
+
+      remTenantSelect.innerHTML = payTenantSelect.innerHTML;
 
       const currentFilter = filterTenant.value;
       filterTenant.innerHTML =
@@ -169,6 +185,8 @@
           <dd class="col-sm-8">${window.UIHelpers.formatDate(payment.paymentDate)}</dd>
           <dt class="col-sm-4">Rental Period</dt>
           <dd class="col-sm-8">${window.UIHelpers.formatPeriod(payment.rentalPeriod)}</dd>
+          <dt class="col-sm-4">Method</dt>
+          <dd class="col-sm-8">${window.UIHelpers.escapeHtml(payment.paymentMethod || "Manual")}</dd>
           <dt class="col-sm-4">Reference</dt>
           <dd class="col-sm-8"><code>${window.UIHelpers.escapeHtml(payment.reference || "—")}</code></dd>
           <dt class="col-sm-4">Remarks</dt>
@@ -177,6 +195,142 @@
       `;
       detailModal.show();
     }
+
+    function populateReminderRentals(tenantId) {
+      if (!tenantId) {
+        remRentalSelect.innerHTML = `<option value="">Select tenant first...</option>`;
+        return;
+      }
+      const rentals = window.DataService.getRentals().filter((r) => r.tenantId === tenantId);
+      if (rentals.length === 0) {
+        remRentalSelect.innerHTML = `<option value="">No rentals for this tenant</option>`;
+        return;
+      }
+      remRentalSelect.innerHTML = rentals
+        .map((r) => {
+          const bed = window.DataService.getBedSpaceById(r.bedSpaceId);
+          return `<option value="${window.UIHelpers.escapeHtml(r.id)}" data-rate="${r.monthlyRate}">${window.UIHelpers.escapeHtml((bed ? bed.bedLabel : "Bed") + " (" + r.status + ") — " + window.UIHelpers.formatCurrency(r.monthlyRate))}</option>`;
+        })
+        .join("");
+      const selectedOpt = remRentalSelect.options[remRentalSelect.selectedIndex];
+      if (selectedOpt && selectedOpt.getAttribute("data-rate")) {
+        remAmountInput.value = selectedOpt.getAttribute("data-rate");
+      }
+    }
+
+    function renderNotices() {
+      const notices = window.DataService.getNotices()
+        .slice()
+        .sort((a, b) => (b.updatedAt || b.createdAt || "").localeCompare(a.updatedAt || a.createdAt || ""));
+
+      if (notices.length === 0) {
+        noticesBody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-3">No payment reminders sent yet.</td></tr>`;
+        return;
+      }
+
+      noticesBody.innerHTML = notices
+        .map((n) => {
+          const tenant = window.DataService.getTenantById(n.tenantId);
+          const total = Number(n.amountDue || 0) + Number(n.lateFee || 0);
+          const feeNote = Number(n.lateFee || 0) > 0
+            ? `<div class="small text-danger">+${window.UIHelpers.formatCurrency(n.lateFee)} late fee</div>`
+            : "";
+          const actionBtn =
+            n.status === "Pending"
+              ? `<button type="button" class="btn btn-sm btn-outline-danger mark-overdue-btn" data-id="${window.UIHelpers.escapeHtml(n.id)}">Mark Overdue</button>`
+              : `<span class="small text-muted">—</span>`;
+          return `
+            <tr>
+              <td class="fw-semibold">${window.UIHelpers.escapeHtml(tenant ? tenant.firstName + " " + tenant.lastName : "Unknown")}</td>
+              <td>${window.UIHelpers.formatPeriod(n.rentalPeriod)}</td>
+              <td>${window.UIHelpers.formatDate(n.dueDate)}</td>
+              <td class="text-end">${window.UIHelpers.formatCurrency(total)}${feeNote}</td>
+              <td>${window.UIHelpers.getStatusBadge(n.status)}</td>
+              <td class="text-end">${actionBtn}</td>
+            </tr>`;
+        })
+        .join("");
+
+      noticesBody.querySelectorAll(".mark-overdue-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const notice = window.DataService.getNotices().find((n) => n.id === btn.getAttribute("data-id"));
+          if (!notice) return;
+          const tenant = window.DataService.getTenantById(notice.tenantId);
+          document.getElementById("overdueNoticeIdInput").value = notice.id;
+          document.getElementById("overdueNoticeSummary").textContent =
+            `Tenant: ${tenant ? tenant.firstName + " " + tenant.lastName : "—"} • Period: ${window.UIHelpers.formatPeriod(notice.rentalPeriod)} • Amount Due: ${window.UIHelpers.formatCurrency(notice.amountDue)}`;
+          document.getElementById("overdueLateFeeInput").value = "0";
+          document.getElementById("overdueMessageInput").value = "";
+          markOverdueForm.classList.remove("was-validated");
+          markOverdueModal.show();
+        });
+      });
+    }
+
+    document.getElementById("openSendReminderBtn").addEventListener("click", () => {
+      sendReminderForm.reset();
+      remPeriodInput.value = new Date().toISOString().slice(0, 7);
+      const due = new Date();
+      due.setDate(due.getDate() + 5);
+      remDueDateInput.value = due.toISOString().slice(0, 10);
+      populateReminderRentals("");
+      sendReminderForm.classList.remove("was-validated");
+      sendReminderModal.show();
+    });
+
+    remTenantSelect.addEventListener("change", () => {
+      populateReminderRentals(remTenantSelect.value);
+    });
+
+    remRentalSelect.addEventListener("change", () => {
+      const opt = remRentalSelect.options[remRentalSelect.selectedIndex];
+      if (opt && opt.getAttribute("data-rate")) {
+        remAmountInput.value = opt.getAttribute("data-rate");
+      }
+    });
+
+    sendReminderForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!sendReminderForm.checkValidity()) {
+        sendReminderForm.classList.add("was-validated");
+        return;
+      }
+      try {
+        window.DataService.sendPaymentReminder({
+          rentalId: remRentalSelect.value,
+          rentalPeriod: remPeriodInput.value,
+          dueDate: remDueDateInput.value,
+          amountDue: Number(remAmountInput.value),
+          message: remMessageInput.value
+        });
+        sendReminderModal.hide();
+        renderNotices();
+        window.UIHelpers.showToast("Payment reminder sent to tenant.");
+      } catch (err) {
+        window.UIHelpers.showToast(err.message, "danger");
+      }
+    });
+
+    markOverdueForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!markOverdueForm.checkValidity()) {
+        markOverdueForm.classList.add("was-validated");
+        return;
+      }
+      try {
+        window.DataService.markNoticeOverdue(
+          document.getElementById("overdueNoticeIdInput").value,
+          Number(document.getElementById("overdueLateFeeInput").value || 0),
+          document.getElementById("overdueMessageInput").value
+        );
+        markOverdueModal.hide();
+        renderNotices();
+        renderBalances();
+        window.UIHelpers.showToast("Marked as overdue and overdue notice sent.");
+      } catch (err) {
+        window.UIHelpers.showToast(err.message, "danger");
+      }
+    });
 
     payTenantSelect.addEventListener("change", () => {
       populateRentalsForTenant(payTenantSelect.value);
@@ -212,6 +366,7 @@
           amount: Number(payAmountInput.value),
           paymentDate: payDateInput.value,
           rentalPeriod: payPeriodInput.value,
+          paymentMethod: payMethodSelect.value,
           reference: payRefInput.value,
           remarks: payRemarksInput.value
         });
@@ -222,6 +377,7 @@
         payPeriodInput.value = new Date().toISOString().slice(0, 7);
         populateRentalsForTenant("");
         renderBalances();
+        renderNotices();
         renderHistory();
       } catch (err) {
         window.UIHelpers.showToast(err.message, "danger");
@@ -235,6 +391,7 @@
     populateTenantSelectors();
     populateRentalsForTenant("");
     renderBalances();
+    renderNotices();
     renderHistory();
   });
 })();

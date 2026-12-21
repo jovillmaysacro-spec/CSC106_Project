@@ -416,6 +416,22 @@
         fullName: "Bea Mendoza",
         status: "Active"
       }
+    ],
+    notices: [
+      {
+        id: "notice-1",
+        tenantId: "ten-2",
+        rentalId: "rent-2",
+        type: "Reminder",
+        rentalPeriod: "2026-12",
+        dueDate: "2026-12-25",
+        amountDue: 3500,
+        lateFee: 0,
+        message: "Friendly reminder: Please settle your December 2026 rent on or before the due date.",
+        status: "Pending",
+        createdAt: "2026-12-20",
+        updatedAt: "2026-12-20"
+      }
     ]
   };
 
@@ -438,7 +454,8 @@
         tenants: Array.isArray(parsed.tenants) ? parsed.tenants : [],
         rentals: Array.isArray(parsed.rentals) ? parsed.rentals : [],
         payments: Array.isArray(parsed.payments) ? parsed.payments : [],
-        users: Array.isArray(parsed.users) ? parsed.users : []
+        users: Array.isArray(parsed.users) ? parsed.users : [],
+        notices: Array.isArray(parsed.notices) ? parsed.notices : []
       };
     } catch (e) {
       const fallback = clone(SEED_DATA);
@@ -832,6 +849,7 @@
       if (!paymentInput.rentalPeriod) {
         throw new Error("Rental period is required.");
       }
+      const paymentMethod = paymentInput.paymentMethod === "Digital" ? "Digital" : "Manual";
       const newPayment = {
         id: generateId("pay"),
         rentalId: rental.id,
@@ -839,12 +857,96 @@
         amount,
         paymentDate: paymentInput.paymentDate,
         rentalPeriod: paymentInput.rentalPeriod,
+        paymentMethod,
         reference: String(paymentInput.reference || "").trim(),
         remarks: String(paymentInput.remarks || "").trim()
       };
       db.payments.push(newPayment);
+
+      // Mark matching payment reminder / overdue notices as Paid
+      const todayStr = new Date().toISOString().slice(0, 10);
+      db.notices.forEach((n) => {
+        if (
+          n.rentalId === rental.id &&
+          n.status !== "Paid" &&
+          n.rentalPeriod === paymentInput.rentalPeriod
+        ) {
+          n.status = "Paid";
+          n.updatedAt = todayStr;
+        }
+      });
+
       saveDb(db);
       return newPayment;
+    },
+
+    /* ---------------- SYSTEM NOTICES (REMINDERS & OVERDUE) ---------------- */
+    getNotices() {
+      return loadDb().notices;
+    },
+
+    getNoticesByTenant(tenantId) {
+      return loadDb().notices.filter((n) => n.tenantId === tenantId);
+    },
+
+    sendPaymentReminder(input) {
+      const db = loadDb();
+      const rental = db.rentals.find((r) => r.id === input.rentalId);
+      if (!rental) throw new Error("A valid rental assignment is required.");
+      const amountDue = Number(input.amountDue);
+      if (isNaN(amountDue) || amountDue <= 0) {
+        throw new Error("Amount due must be greater than 0.");
+      }
+      if (!input.rentalPeriod) throw new Error("Rental period is required.");
+      if (!input.dueDate) throw new Error("Due date is required.");
+
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const message =
+        String(input.message || "").trim() ||
+        `Payment reminder for ${input.rentalPeriod}: Please pay on or before ${input.dueDate}.`;
+
+      const notice = {
+        id: generateId("notice"),
+        tenantId: rental.tenantId,
+        rentalId: rental.id,
+        type: "Reminder",
+        rentalPeriod: input.rentalPeriod,
+        dueDate: input.dueDate,
+        amountDue,
+        lateFee: 0,
+        message,
+        status: "Pending",
+        createdAt: todayStr,
+        updatedAt: todayStr
+      };
+      db.notices.push(notice);
+      saveDb(db);
+      return notice;
+    },
+
+    markNoticeOverdue(noticeId, lateFeeInput, customMessage) {
+      const db = loadDb();
+      const notice = db.notices.find((n) => n.id === noticeId);
+      if (!notice) throw new Error("Notice not found.");
+      if (notice.status === "Paid") {
+        throw new Error("This notice has already been paid.");
+      }
+      const lateFee = Number(lateFeeInput || 0);
+      if (isNaN(lateFee) || lateFee < 0) {
+        throw new Error("Late fee must be 0 or greater.");
+      }
+      const todayStr = new Date().toISOString().slice(0, 10);
+      notice.type = "Overdue";
+      notice.status = "Overdue";
+      notice.lateFee = lateFee;
+      notice.message =
+        String(customMessage || "").trim() ||
+        `Overdue notice: Your payment for ${notice.rentalPeriod} (due ${notice.dueDate}) is past due.${
+          lateFee > 0 ? ` A late fee of ₱${lateFee.toFixed(2)} has been applied.` : ""
+        }`;
+      notice.updatedAt = todayStr;
+      saveDb(db);
+      return notice;
     },
 
     /* ---------------- COMPUTED SUMMARIES ---------------- */
@@ -853,7 +955,10 @@
       const rental = db.rentals.find((r) => r.id === rentalId);
       if (!rental) return { totalCharge: 0, totalPaid: 0, balance: 0, status: "Unpaid", months: 0 };
       const months = countInclusiveMonths(rental.startDate, rental.endDate);
-      const totalCharge = months * Number(rental.monthlyRate || 0);
+      const lateFees = db.notices
+        .filter((n) => n.rentalId === rental.id)
+        .reduce((sum, n) => sum + Number(n.lateFee || 0), 0);
+      const totalCharge = months * Number(rental.monthlyRate || 0) + lateFees;
       const totalPaid = db.payments
         .filter((p) => p.rentalId === rental.id)
         .reduce((sum, p) => sum + Number(p.amount || 0), 0);
