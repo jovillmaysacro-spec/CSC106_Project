@@ -23,7 +23,7 @@ A responsive front-end web application for boarding house owners/administrators 
 │   ├── admin-payments.js       # Record payments, balance computation, filters
 │   ├── admin-reports.js        # Occupancy & financial reports, print & CSV export
 │   ├── admin-users.js          # User account creation & activation/deactivation
-│   └── tenant-portal.js        # Read-only tenant self-service portal
+│   └── tenant-portal.js        # Tenant self-service portal (view records & update profile)
 ├── admin/
 │   ├── dashboard.html
 │   ├── tenants.html

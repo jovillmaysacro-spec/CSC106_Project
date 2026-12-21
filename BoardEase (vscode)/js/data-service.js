@@ -590,12 +590,19 @@
       const db = loadDb();
       const idx = db.tenants.findIndex((t) => t.id === id);
       if (idx === -1) throw new Error("Tenant not found.");
+      const firstName = String(updates.firstName ?? db.tenants[idx].firstName).trim();
+      const lastName = String(updates.lastName ?? db.tenants[idx].lastName).trim();
+      const contactNumber = String(updates.contactNumber ?? db.tenants[idx].contactNumber).trim();
+      const address = String(updates.address ?? db.tenants[idx].address).trim();
+      if (!firstName || !lastName || !contactNumber || !address) {
+        throw new Error("All tenant profile fields are required.");
+      }
       db.tenants[idx] = {
         ...db.tenants[idx],
-        firstName: String(updates.firstName ?? db.tenants[idx].firstName).trim(),
-        lastName: String(updates.lastName ?? db.tenants[idx].lastName).trim(),
-        contactNumber: String(updates.contactNumber ?? db.tenants[idx].contactNumber).trim(),
-        address: String(updates.address ?? db.tenants[idx].address).trim(),
+        firstName,
+        lastName,
+        contactNumber,
+        address,
         registrationDate: updates.registrationDate || db.tenants[idx].registrationDate,
         status: updates.status || db.tenants[idx].status
       };
