@@ -4,7 +4,7 @@
    ========================================================================== */
 
 :root {
-  --be-primary: #2563eb;
+  --be-primary: #4e4cca;
   --be-primary-hover: #1d4ed8;
   --be-primary-light: #2c5282;
   /*--be-accent: #0d9488;*/
@@ -40,19 +40,28 @@ body {
 /* ---------- Login Page ---------- */
 .login-page {
   min-height: 100vh;
-  background:#6753af;
+  background-color: #4950a4;
+  background-image: conic-gradient(
+    #4950a4 25%,
+    #474ea2 0 50%,
+    #4950a4 0 75%,
+    #474ea2 0
+  );
+ background-size: 160px 160px;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
 }
 
+
+
 .login-card {
   width: 100%;
   max-width: 440px;
   border: none;
   border-radius: 1rem;
-  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+  box-shadow: 0 20px 45px rgba(108, 58, 150, 0.596);
   overflow: hidden;
 }
 
@@ -67,7 +76,7 @@ body {
   width: 56px;
   height: 56px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(116, 11, 11, 0.14);
   display: inline-flex;
   align-items: center;
   justify-content: center;
