@@ -12,52 +12,193 @@
 
   const SEED_DATA = {
     rooms: [
+
+
+      /*FIRST FLOOR ROOMS */
       {
-        id: "room-1",
-        roomNumber: "R101",
-        description: "Ground Floor - 4-Bed Aircon Room",
-        capacity: 4,
+         id: "room-1",
+        roomNumber: "101",
+        roomType: "1F",
+        description: "First floor room",
+        capacity: 6,
+        monthlyRate: 1500,
         status: "Available"
       },
       {
         id: "room-2",
-        roomNumber: "R102",
-        description: "Ground Floor - 4-Bed Standard Fan Room",
-        capacity: 4,
+        roomNumber: "102",
+        roomType: "1F",
+        description: "First floor room",
+        capacity: 6,
+        monthlyRate: 1500,
         status: "Available"
       },
       {
         id: "room-3",
-        roomNumber: "R201",
-        description: "Second Floor - 2-Bed Semi-Private Room",
-        capacity: 2,
+        roomNumber: "103",
+        roomType: "1F",
+        description: "First floor room",
+        capacity: 6,
+        monthlyRate: 1500,
         status: "Available"
       },
       {
         id: "room-4",
-        roomNumber: "R202",
-        description: "Second Floor - 2-Bed Renovated Room",
-        capacity: 2,
+        roomNumber: "104",
+        roomType: "1F",
+        description: "First floor room",
+        capacity: 6,
+        monthlyRate: 1500,
         status: "Unavailable"
+      },
+
+   /*SECOND FLOOR ROOMS */
+       
+      {
+         id: "room-5",
+        roomNumber: "201",
+        roomType: "2F",
+        description: "Second floor room",
+        capacity: 4,
+        monthlyRate: 1500,
+        status: "Available"
+      },
+     {
+         id: "room-6",
+        roomNumber: "202",
+        roomType: "2F",
+        description: "Second floor room",
+        capacity: 4,
+        monthlyRate: 1500,
+        status: "Available"
+      },
+      {
+         id: "room-7",
+        roomNumber: "203",
+        roomType: "2F",
+        description: "Second floor room",
+        capacity: 4,
+        monthlyRate: 1500,
+        status: "Available"
+      },
+      {
+         id: "room-8",
+        roomNumber: "204",
+        roomType: "2F",
+        description: "Second floor room",
+        capacity: 4,
+        monthlyRate: 1500,
+        status: "Available"
+      },
+      {
+         id: "room-9",
+        roomNumber: "205",
+        roomType: "2F",
+        description: "Second floor room",
+        capacity: 4,
+        monthlyRate: 1500,
+        status: "Available"
+      },
+      {
+         id: "room-10",
+        roomNumber: "206",
+        roomType: "2F",
+        description: "Second floor room",
+        capacity: 4,
+        monthlyRate: 1500,
+        status: "Available"
+      },
+      {
+         id: "room-11",
+        roomNumber: "207",
+        roomType: "2F",
+        description: "Second floor room",
+        capacity: 4,
+        monthlyRate: 1500,
+        status: "Available"
+      },
+     {
+         id: "room-12",
+        roomNumber: "208",
+        roomType: "2F",
+        description: "Second floor room",
+        capacity: 4,
+        monthlyRate: 1500,
+        status: "Available"
+      },
+
+      /*Extra Rooms(?) */
+      {
+       id: "room-13",
+       roomNumber: "EXT-1",
+       roomType: "EXT",
+       description: "Extension room",
+       capacity: 4,
+       monthlyRate: 1200,
+       status: "Available"
+      },
+      {
+       id: "room-14",
+       roomNumber: "EXT-2",
+       roomType: "EXT",
+       description: "Extension room",
+       capacity: 4,
+       monthlyRate: 1200,
+       status: "Available"
+      },
+       {
+       id: "room-15",
+       roomNumber: "EXT-3",
+       roomType: "EXT",
+       description: "Extension room",
+       capacity: 4,
+       monthlyRate: 1200,
+       status: "Available"
       }
+      
     ],
+     rooms: [
+  { id: "room-1", roomNumber: "101", roomType: "1F", description: "1F Room", capacity: 6, monthlyRate: 1500, status: "Available" },
+  { id: "room-2", roomNumber: "102", roomType: "1F", description: "1F Room", capacity: 6, monthlyRate: 1500, status: "Available" },
+  { id: "room-3", roomNumber: "103", roomType: "1F", description: "1F Room", capacity: 6, monthlyRate: 1500, status: "Available" },
+  { id: "room-4", roomNumber: "104", roomType: "1F", description: "1F Room", capacity: 6, monthlyRate: 1500, status: "Unavailable" },
+
+  { id: "room-5", roomNumber: "105", roomType: "2F", description: "2F Room", capacity: 4, monthlyRate: 1500, status: "Available" },
+  { id: "room-6", roomNumber: "106", roomType: "2F", description: "2F Room", capacity: 4, monthlyRate: 1500, status: "Available" },
+  { id: "room-7", roomNumber: "107", roomType: "2F", description: "2F Room", capacity: 4, monthlyRate: 1500, status: "Available" },
+  { id: "room-8", roomNumber: "108", roomType: "2F", description: "2F Room", capacity: 4, monthlyRate: 1500, status: "Available" },
+  { id: "room-9", roomNumber: "109", roomType: "2F", description: "2F Room", capacity: 4, monthlyRate: 1500, status: "Available" },
+  { id: "room-10", roomNumber: "110", roomType: "2F", description: "2F Room", capacity: 4, monthlyRate: 1500, status: "Available" },
+  { id: "room-11", roomNumber: "111", roomType: "2F", description: "2F Room", capacity: 4, monthlyRate: 1500, status: "Available" },
+  { id: "room-12", roomNumber: "112", roomType: "2F", description: "2F Room", capacity: 4, monthlyRate: 1500, status: "Available" },
+
+  { id: "room-13", roomNumber: "EXT-1", roomType: "EXT", description: "Extension room", capacity: 4, monthlyRate: 1200, status: "Available" },
+  { id: "room-14", roomNumber: "EXT-2", roomType: "EXT", description: "Extension room", capacity: 4, monthlyRate: 1200, status: "Available" },
+  { id: "room-15", roomNumber: "EXT-3", roomType: "EXT", description: "Extension room", capacity: 4, monthlyRate: 1200, status: "Available" }
+    
+    ],
+
     bedspaces: [
-      { id: "bed-1", roomId: "room-1", bedLabel: "R101-B1", monthlyRate: 3500, status: "Occupied" },
-      { id: "bed-2", roomId: "room-1", bedLabel: "R101-B2", monthlyRate: 3500, status: "Occupied" },
-      { id: "bed-3", roomId: "room-1", bedLabel: "R101-B3", monthlyRate: 3500, status: "Available" },
-      { id: "bed-4", roomId: "room-1", bedLabel: "R101-B4", monthlyRate: 3500, status: "Available" },
 
-      { id: "bed-5", roomId: "room-2", bedLabel: "R102-B1", monthlyRate: 2500, status: "Occupied" },
-      { id: "bed-6", roomId: "room-2", bedLabel: "R102-B2", monthlyRate: 2500, status: "Available" },
-      { id: "bed-7", roomId: "room-2", bedLabel: "R102-B3", monthlyRate: 2500, status: "Available" },
-      { id: "bed-8", roomId: "room-2", bedLabel: "R102-B4", monthlyRate: 2500, status: "Unavailable" },
+      //*FIRST FLOOR ROOM 1: BEDS*//
+      { id: "bed-1", roomId: "room-1", bedLabel: "101-B1", monthlyRate: 1500, status: "Available" },
+      { id: "bed-2", roomId:"room-1", bedLabel:"101-B2", monthlyRate: 1500, status: "Available"  },
+      { id: "bed-3", roomId:"room-1", bedLabel:"101-B3", monthlyRate: 1500, status: "Available"  },
+      { id: "bed-4", roomId:"room-1", bedLabel:"101-B4", monthlyRate: 1500, status: "Available"  }, 
+      { id: "bed-5", roomId:"room-1", bedLabel:"101-B5", monthlyRate: 1500, status: "Available"  },
+      { id: "bed-6", roomId:"room-1", bedLabel:"101-B6", monthlyRate: 1500, status: "Available"  }, 
 
-      { id: "bed-9", roomId: "room-3", bedLabel: "R201-B1", monthlyRate: 4500, status: "Occupied" },
-      { id: "bed-10", roomId: "room-3", bedLabel: "R201-B2", monthlyRate: 4500, status: "Available" },
+      /*SECOND FLOOR BEDS*/
+     { id: "bed-6", roomId:"room-6", bedLabel:"102-B1", monthlyRate: 1500, status: "Available"  },  
 
-      { id: "bed-11", roomId: "room-4", bedLabel: "R202-B1", monthlyRate: 4800, status: "Unavailable" },
-      { id: "bed-12", roomId: "room-4", bedLabel: "R202-B2", monthlyRate: 4800, status: "Unavailable" }
+      
+
+
+
+
+
     ],
+
     tenants: [
       {
         id: "ten-1",
