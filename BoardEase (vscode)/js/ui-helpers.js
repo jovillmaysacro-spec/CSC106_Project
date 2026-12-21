@@ -59,10 +59,13 @@
       Paid: "bg-success",
       Occupied: "bg-danger",
       Unpaid: "bg-danger",
+      Overdue: "bg-danger",
       Inactive: "bg-secondary",
       Unavailable: "bg-secondary",
       Ended: "bg-secondary",
-      Partial: "bg-warning text-dark"
+      Partial: "bg-warning text-dark",
+      Pending: "bg-warning text-dark",
+      Reminder: "bg-info text-dark"
     };
     const cls = map[s] || "bg-secondary";
     return `<span class="badge ${cls}">${escapeHtml(s)}</span>`;
