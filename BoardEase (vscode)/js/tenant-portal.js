@@ -292,7 +292,15 @@
         return;
       }
 
-      if (account.password !== currentPassword) {
+      if (window.DataService.isBackendConnected && window.DataService.isBackendConnected()) {
+        try {
+          window.DataService.apiLogin(account.username, currentPassword);
+        } catch (err) {
+          changePasswordAlert.textContent = "Current password is incorrect.";
+          changePasswordAlert.classList.remove("d-none");
+          return;
+        }
+      } else if (account.password !== currentPassword) {
         changePasswordAlert.textContent = "Current password is incorrect.";
         changePasswordAlert.classList.remove("d-none");
         return;

@@ -29,6 +29,16 @@
     },
 
     login(identifier, password) {
+      if (global.DataService.isBackendConnected && global.DataService.isBackendConnected()) {
+        try {
+          const sessionUser = global.DataService.apiLogin(identifier, password);
+          sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionUser));
+          return { ok: true, user: sessionUser };
+        } catch (err) {
+          return { ok: false, error: err.message || "Invalid username/email or password." };
+        }
+      }
+
       const user = global.DataService.findUserByCredential(identifier);
       if (!user || user.password !== String(password || "")) {
         return { ok: false, error: "Invalid username/email or password." };

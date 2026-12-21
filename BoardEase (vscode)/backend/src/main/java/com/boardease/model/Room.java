@@ -23,6 +23,12 @@ public class Room {
     @Column(name = "room_status", nullable = false, length = 12)
     private String roomStatus = "AVAILABLE"; // 'AVAILABLE', 'FULL', 'MAINTENANCE'
 
+    @Column(name = "room_type", length = 20)
+    private String roomType;
+
+    @Column(name = "monthly_rate", precision = 10, scale = 2)
+    private java.math.BigDecimal monthlyRate;
+
     public Integer getRoomId() { return roomId; }
     public void setRoomId(Integer roomId) { this.roomId = roomId; }
 
@@ -37,4 +43,10 @@ public class Room {
 
     public String getRoomStatus() { return roomStatus; }
     public void setRoomStatus(String roomStatus) { this.roomStatus = roomStatus; }
+
+    public String getRoomType() { return roomType; }
+    public void setRoomType(String roomType) { this.roomType = roomType; }
+
+    public java.math.BigDecimal getMonthlyRate() { return monthlyRate; }
+    public void setMonthlyRate(java.math.BigDecimal monthlyRate) { this.monthlyRate = monthlyRate; }
 }

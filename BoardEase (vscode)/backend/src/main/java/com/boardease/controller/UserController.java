@@ -69,4 +69,50 @@ public class UserController {
         user.setAccountStatus("ACTIVE".equalsIgnoreCase(user.getAccountStatus()) ? "INACTIVE" : "ACTIVE");
         return userRepository.save(user);
     }
+
+    @PutMapping("/{id}")
+    public User update(@PathVariable Integer id, @RequestBody Map<String, Object> body) {
+        User existing = userRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("User not found."));
+
+        if (body.get("username") != null) {
+            String username = String.valueOf(body.get("username")).trim();
+            if (!username.equalsIgnoreCase(existing.getUsername()) && userRepository.existsByUsernameIgnoreCase(username)) {
+                throw new IllegalStateException("Another account already uses that username.");
+            }
+            existing.setUsername(username);
+        }
+
+        if (body.get("email") != null) {
+            String email = String.valueOf(body.get("email")).trim();
+            if (!email.equalsIgnoreCase(existing.getEmail()) && userRepository.existsByEmailIgnoreCase(email)) {
+                throw new IllegalStateException("Another account already uses that email.");
+            }
+            existing.setEmail(email);
+        }
+
+        if (body.get("password") != null && !String.valueOf(body.get("password")).isBlank()) {
+            existing.setPasswordHash(authService.hashPassword(String.valueOf(body.get("password"))));
+        }
+
+        if (body.get("role") != null) {
+            existing.setRole(String.valueOf(body.get("role")).toUpperCase());
+        }
+
+        if (body.get("accountStatus") != null) {
+            existing.setAccountStatus(String.valueOf(body.get("accountStatus")).toUpperCase());
+        }
+
+        User saved = userRepository.save(existing);
+
+        if ("TENANT".equalsIgnoreCase(saved.getRole()) && body.get("tenantId") != null) {
+            Integer tenantId = Integer.valueOf(String.valueOf(body.get("tenantId")));
+            Tenant tenant = tenantRepository.findById(tenantId)
+                    .orElseThrow(() -> new IllegalArgumentException("Tenant not found."));
+            tenant.setUser(saved);
+            tenantRepository.save(tenant);
+        }
+
+        return saved;
+    }
 }

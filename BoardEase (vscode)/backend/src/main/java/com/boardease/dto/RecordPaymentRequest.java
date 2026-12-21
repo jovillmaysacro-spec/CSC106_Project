@@ -21,6 +21,8 @@ public class RecordPaymentRequest {
     private String rentalPeriod;
 
     private String paymentRemarks;
+    private String paymentMethod;
+    private String reference;
 
     public Integer getRentalId() { return rentalId; }
     public void setRentalId(Integer rentalId) { this.rentalId = rentalId; }
@@ -36,4 +38,10 @@ public class RecordPaymentRequest {
 
     public String getPaymentRemarks() { return paymentRemarks; }
     public void setPaymentRemarks(String paymentRemarks) { this.paymentRemarks = paymentRemarks; }
+
+    public String getPaymentMethod() { return paymentMethod; }
+    public void setPaymentMethod(String paymentMethod) { this.paymentMethod = paymentMethod; }
+
+    public String getReference() { return reference; }
+    public void setReference(String reference) { this.reference = reference; }
 }

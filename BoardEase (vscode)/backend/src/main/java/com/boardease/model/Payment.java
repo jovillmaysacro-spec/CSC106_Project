@@ -29,6 +29,12 @@ public class Payment {
     @Column(name = "payment_remarks", length = 255)
     private String paymentRemarks;
 
+    @Column(name = "payment_method", length = 20)
+    private String paymentMethod = "Manual";
+
+    @Column(name = "reference", length = 100)
+    private String reference;
+
     public Integer getPaymentId() { return paymentId; }
     public void setPaymentId(Integer paymentId) { this.paymentId = paymentId; }
 
@@ -46,4 +52,10 @@ public class Payment {
 
     public String getPaymentRemarks() { return paymentRemarks; }
     public void setPaymentRemarks(String paymentRemarks) { this.paymentRemarks = paymentRemarks; }
+
+    public String getPaymentMethod() { return paymentMethod; }
+    public void setPaymentMethod(String paymentMethod) { this.paymentMethod = paymentMethod; }
+
+    public String getReference() { return reference; }
+    public void setReference(String reference) { this.reference = reference; }
 }

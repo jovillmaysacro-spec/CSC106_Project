@@ -9,6 +9,8 @@
   "use strict";
 
   const STORAGE_KEY = "boardease_data_v2";
+  const API_BASE = global.BOARDEASE_API_URL || "http://localhost:8080/api";
+  let backendConnected = false;
 
   const SEED_DATA = {
     rooms: [
@@ -542,6 +544,160 @@
     return prefix + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
   }
 
+  function apiRequest(method, path, body) {
+    const xhr = new XMLHttpRequest();
+    xhr.open(method, API_BASE + path, false);
+    xhr.setRequestHeader("Accept", "application/json");
+    if (body !== undefined) {
+      xhr.setRequestHeader("Content-Type", "application/json");
+    }
+    xhr.send(body !== undefined ? JSON.stringify(body) : null);
+
+    let data = null;
+    if (xhr.responseText) {
+      try {
+        data = JSON.parse(xhr.responseText);
+      } catch (e) {
+        data = null;
+      }
+    }
+
+    if (xhr.status >= 200 && xhr.status < 300) {
+      return data;
+    }
+
+    const message =
+      (data && (data.message || data.error)) ||
+      `Request failed (${xhr.status})`;
+    throw new Error(message);
+  }
+
+  function mapRoomFromApi(r) {
+    return {
+      id: String(r.roomId),
+      roomNumber: r.roomNumber,
+      roomType: r.roomType || "",
+      description: r.roomDescription || "",
+      capacity: Number(r.roomCapacity || 1),
+      monthlyRate: Number(r.monthlyRate || 0),
+      status: r.roomStatus === "AVAILABLE" ? "Available" : "Unavailable"
+    };
+  }
+
+  function mapBedFromApi(b) {
+    let status = "Available";
+    if (b.availabilityStatus === "OCCUPIED") status = "Occupied";
+    else if (b.availabilityStatus === "RESERVED") status = "Unavailable";
+    return {
+      id: String(b.bedspaceId),
+      roomId: b.room ? String(b.room.roomId) : "",
+      bedLabel: b.bedspaceLabel,
+      monthlyRate: Number(b.rentalRate || 0),
+      status
+    };
+  }
+
+  function mapTenantFromApi(t) {
+    return {
+      id: String(t.tenantId),
+      userId: t.user ? String(t.user.userId) : null,
+      firstName: t.firstName,
+      lastName: t.lastName,
+      contactNumber: t.contactNumber,
+      address: t.address || "",
+      registrationDate: t.registrationDate || "",
+      status: t.tenantStatus === "ACTIVE" ? "Active" : "Inactive"
+    };
+  }
+
+  function mapRentalFromApi(r) {
+    return {
+      id: String(r.rentalId),
+      tenantId: r.tenant ? String(r.tenant.tenantId) : "",
+      bedSpaceId: r.bedspace ? String(r.bedspace.bedspaceId) : "",
+      startDate: r.rentalStartDate,
+      endDate: r.rentalEndDate || null,
+      monthlyRate: Number(r.rentalRate || 0),
+      status: r.rentalStatus === "ACTIVE" ? "Active" : "Ended"
+    };
+  }
+
+  function mapPaymentFromApi(p) {
+    return {
+      id: String(p.paymentId),
+      rentalId: p.rental ? String(p.rental.rentalId) : "",
+      tenantId: p.rental && p.rental.tenant ? String(p.rental.tenant.tenantId) : "",
+      amount: Number(p.amountPaid || 0),
+      paymentDate: p.paymentDate,
+      rentalPeriod: p.rentalPeriod,
+      paymentMethod: p.paymentMethod || "Manual",
+      reference: p.reference || "",
+      remarks: p.paymentRemarks || ""
+    };
+  }
+
+  function mapNoticeFromApi(n) {
+    return {
+      id: String(n.noticeId),
+      tenantId: n.tenant ? String(n.tenant.tenantId) : "",
+      rentalId: n.rental ? String(n.rental.rentalId) : "",
+      type: n.noticeType || "Reminder",
+      rentalPeriod: n.rentalPeriod,
+      dueDate: n.dueDate,
+      amountDue: Number(n.amountDue || 0),
+      lateFee: Number(n.lateFee || 0),
+      message: n.message || "",
+      status: n.noticeStatus || "Pending",
+      createdAt: n.createdAt || "",
+      updatedAt: n.updatedAt || ""
+    };
+  }
+
+  function mapUserFromApi(u, tenantsList) {
+    const linkedTenant = tenantsList.find((t) => t.userId === String(u.userId));
+    return {
+      id: String(u.userId),
+      username: u.username,
+      email: u.email,
+      password: "",
+      role: String(u.role || "").toUpperCase() === "LANDLORD" ? "admin" : "tenant",
+      tenantId: linkedTenant ? linkedTenant.id : null,
+      fullName: linkedTenant
+        ? `${linkedTenant.firstName} ${linkedTenant.lastName}`
+        : u.username,
+      status: u.accountStatus === "ACTIVE" ? "Active" : "Inactive"
+    };
+  }
+
+  function syncFromBackend() {
+    try {
+      const roomsApi = apiRequest("GET", "/rooms");
+      const bedsApi = apiRequest("GET", "/bedspaces");
+      const tenantsApi = apiRequest("GET", "/tenants");
+      const rentalsApi = apiRequest("GET", "/rentals");
+      const paymentsApi = apiRequest("GET", "/payments");
+      const usersApi = apiRequest("GET", "/users");
+      const noticesApi = apiRequest("GET", "/notices");
+
+      const mappedTenants = Array.isArray(tenantsApi) ? tenantsApi.map(mapTenantFromApi) : [];
+      const syncedDb = {
+        rooms: Array.isArray(roomsApi) ? roomsApi.map(mapRoomFromApi) : [],
+        bedspaces: Array.isArray(bedsApi) ? bedsApi.map(mapBedFromApi) : [],
+        tenants: mappedTenants,
+        rentals: Array.isArray(rentalsApi) ? rentalsApi.map(mapRentalFromApi) : [],
+        payments: Array.isArray(paymentsApi) ? paymentsApi.map(mapPaymentFromApi) : [],
+        users: Array.isArray(usersApi) ? usersApi.map((u) => mapUserFromApi(u, mappedTenants)) : [],
+        notices: Array.isArray(noticesApi) ? noticesApi.map(mapNoticeFromApi) : []
+      };
+      saveDb(syncedDb);
+      backendConnected = true;
+      return true;
+    } catch (e) {
+      backendConnected = false;
+      return false;
+    }
+  }
+
   function countInclusiveMonths(startDateStr, endDateStr) {
     const start = new Date(startDateStr + "T00:00:00");
     const end = endDateStr ? new Date(endDateStr + "T00:00:00") : new Date();
@@ -551,6 +707,29 @@
   }
 
   const DataService = {
+    isBackendConnected() {
+      return backendConnected;
+    },
+
+    syncFromBackend() {
+      return syncFromBackend();
+    },
+
+    apiLogin(identifier, password) {
+      const res = apiRequest("POST", "/auth/login", { identifier, password });
+      syncFromBackend();
+      const tenants = loadDb().tenants;
+      const linkedTenant = res.tenantId ? tenants.find((t) => t.id === String(res.tenantId)) : null;
+      return {
+        id: String(res.userId),
+        username: res.username,
+        email: res.email,
+        role: String(res.role || "").toUpperCase() === "LANDLORD" ? "admin" : "tenant",
+        tenantId: res.tenantId ? String(res.tenantId) : null,
+        fullName: linkedTenant ? `${linkedTenant.firstName} ${linkedTenant.lastName}` : res.username
+      };
+    },
+
     resetToSeed() {
       const seeded = clone(SEED_DATA);
       saveDb(seeded);
@@ -570,12 +749,23 @@
     },
 
     addUser(userInput) {
-      const db = loadDb();
       const username = String(userInput.username || "").trim();
       const email = String(userInput.email || "").trim();
       if (!username || !email || !userInput.password) {
         throw new Error("Username, email, and password are required.");
       }
+      if (backendConnected) {
+        const saved = apiRequest("POST", "/users", {
+          username,
+          email,
+          password: String(userInput.password),
+          role: userInput.role === "admin" ? "LANDLORD" : "TENANT",
+          tenantId: userInput.role === "tenant" && userInput.tenantId ? Number(userInput.tenantId) : null
+        });
+        syncFromBackend();
+        return loadDb().users.find((u) => u.id === String(saved.userId)) || saved;
+      }
+      const db = loadDb();
       const duplicate = db.users.some(
         (u) =>
           u.username.toLowerCase() === username.toLowerCase() ||
@@ -600,6 +790,20 @@
     },
 
     updateUser(id, updates) {
+      if (backendConnected) {
+        const payload = {};
+        if (updates.username !== undefined) payload.username = String(updates.username).trim();
+        if (updates.email !== undefined) payload.email = String(updates.email).trim();
+        if (updates.password) payload.password = String(updates.password);
+        if (updates.role !== undefined) payload.role = updates.role === "admin" ? "LANDLORD" : "TENANT";
+        if (updates.status !== undefined) payload.accountStatus = updates.status === "Active" ? "ACTIVE" : "INACTIVE";
+        if (updates.tenantId !== undefined && updates.tenantId !== null && updates.tenantId !== "") {
+          payload.tenantId = Number(updates.tenantId);
+        }
+        apiRequest("PUT", `/users/${encodeURIComponent(id)}`, payload);
+        syncFromBackend();
+        return loadDb().users.find((u) => u.id === String(id));
+      }
       const db = loadDb();
       const idx = db.users.findIndex((u) => u.id === id);
       if (idx === -1) throw new Error("User account not found.");
@@ -632,6 +836,11 @@
     },
 
     toggleUserStatus(id) {
+      if (backendConnected) {
+        apiRequest("PATCH", `/users/${encodeURIComponent(id)}/toggle-status`);
+        syncFromBackend();
+        return loadDb().users.find((u) => u.id === String(id));
+      }
       const db = loadDb();
       const user = db.users.find((u) => u.id === id);
       if (!user) throw new Error("User account not found.");
@@ -650,7 +859,6 @@
     },
 
     addTenant(tenantInput) {
-      const db = loadDb();
       const firstName = String(tenantInput.firstName || "").trim();
       const lastName = String(tenantInput.lastName || "").trim();
       const contactNumber = String(tenantInput.contactNumber || "").trim();
@@ -659,6 +867,19 @@
       if (!firstName || !lastName || !contactNumber || !address) {
         throw new Error("All tenant fields are required.");
       }
+      if (backendConnected) {
+        const saved = apiRequest("POST", "/tenants", {
+          firstName,
+          lastName,
+          contactNumber,
+          address,
+          registrationDate,
+          tenantStatus: tenantInput.status === "Inactive" ? "INACTIVE" : "ACTIVE"
+        });
+        syncFromBackend();
+        return loadDb().tenants.find((t) => t.id === String(saved.tenantId)) || mapTenantFromApi(saved);
+      }
+      const db = loadDb();
       const newTenant = {
         id: generateId("ten"),
         firstName,
@@ -683,6 +904,18 @@
       const address = String(updates.address ?? db.tenants[idx].address).trim();
       if (!firstName || !lastName || !contactNumber || !address) {
         throw new Error("All tenant profile fields are required.");
+      }
+      if (backendConnected) {
+        apiRequest("PUT", `/tenants/${encodeURIComponent(id)}`, {
+          firstName,
+          lastName,
+          contactNumber,
+          address,
+          registrationDate: updates.registrationDate || db.tenants[idx].registrationDate,
+          tenantStatus: (updates.status || db.tenants[idx].status) === "Inactive" ? "INACTIVE" : "ACTIVE"
+        });
+        syncFromBackend();
+        return loadDb().tenants.find((t) => t.id === String(id));
       }
       db.tenants[idx] = {
         ...db.tenants[idx],
@@ -721,6 +954,18 @@
       if (db.rooms.some((r) => r.roomNumber.toUpperCase() === roomNumber)) {
         throw new Error("Room number already exists.");
       }
+      if (backendConnected) {
+        const saved = apiRequest("POST", "/rooms", {
+          roomNumber,
+          roomType: String(roomInput.roomType || "").trim(),
+          roomDescription: description,
+          roomCapacity: capacity,
+          monthlyRate: Number(roomInput.monthlyRate || 0),
+          roomStatus: roomInput.status === "Unavailable" ? "MAINTENANCE" : "AVAILABLE"
+        });
+        syncFromBackend();
+        return loadDb().rooms.find((r) => r.id === String(saved.roomId)) || mapRoomFromApi(saved);
+      }
       const newRoom = {
         id: generateId("room"),
         roomNumber,
@@ -754,6 +999,18 @@
     : db.rooms[idx].monthlyRate;
     if (isNaN(monthlyRate) || monthlyRate < 0) {
         throw new Error("Monthly rate must be a non-negative number.");
+      }
+      if (backendConnected) {
+        apiRequest("PUT", `/rooms/${encodeURIComponent(id)}`, {
+          roomNumber,
+          roomType: String(updates.roomType ?? db.rooms[idx].roomType).trim(),
+          roomDescription: String(updates.description ?? db.rooms[idx].description).trim(),
+          roomCapacity: capacity,
+          monthlyRate,
+          roomStatus: (updates.status || db.rooms[idx].status) === "Unavailable" ? "MAINTENANCE" : "AVAILABLE"
+        });
+        syncFromBackend();
+        return loadDb().rooms.find((r) => r.id === String(id));
       }
       db.rooms[idx] = {
         ...db.rooms[idx],
@@ -812,6 +1069,16 @@
         throw new Error(`Room ${room.roomNumber} has reached its capacity of ${room.capacity} bed(s).`
     );
 }
+      if (backendConnected) {
+        const statusMap = { Available: "AVAILABLE", Occupied: "OCCUPIED", Unavailable: "RESERVED" };
+        const saved = apiRequest("POST", `/bedspaces?roomId=${encodeURIComponent(room.id)}`, {
+          bedspaceLabel: bedLabel,
+          rentalRate: monthlyRate,
+          availabilityStatus: statusMap[bedInput.status] || "AVAILABLE"
+        });
+        syncFromBackend();
+        return loadDb().bedspaces.find((b) => b.id === String(saved.bedspaceId)) || mapBedFromApi(saved);
+      }
       const newBed = {
         id: generateId("bed"),
         roomId: room.id,
@@ -862,6 +1129,16 @@
       const hasActiveRental = db.rentals.some((r) => r.bedSpaceId === id && r.status === "Active");
       if (hasActiveRental && updates.status && updates.status !== "Occupied") {
         throw new Error("Cannot change status of a bed space with an active rental.");
+      }
+      if (backendConnected) {
+        const statusMap = { Available: "AVAILABLE", Occupied: "OCCUPIED", Unavailable: "RESERVED" };
+        apiRequest("PUT", `/bedspaces/${encodeURIComponent(id)}`, {
+          bedspaceLabel: bedLabel,
+          rentalRate: monthlyRate,
+          availabilityStatus: statusMap[updates.status || db.bedspaces[idx].status] || "AVAILABLE"
+        });
+        syncFromBackend();
+        return loadDb().bedspaces.find((b) => b.id === String(id));
       }
       db.bedspaces[idx] = {
         ...db.bedspaces[idx],
@@ -920,6 +1197,17 @@
 
       
 
+      if (backendConnected) {
+        const saved = apiRequest("POST", "/rentals/assign", {
+          tenantId: Number(tenant.id),
+          bedspaceId: Number(bed.id),
+          rentalStartDate: startDate,
+          rentalRate: monthlyRate
+        });
+        syncFromBackend();
+        return loadDb().rentals.find((r) => r.id === String(saved.rentalId)) || mapRentalFromApi(saved);
+      }
+
       const newRental = {
         id: generateId("rent"),
         tenantId: tenant.id,
@@ -945,6 +1233,13 @@
       if (!endDate) throw new Error("Move-out date is required.");
       if (endDate < rental.startDate) {
         throw new Error("Move-out date cannot be earlier than the rental start date.");
+      }
+      if (backendConnected) {
+        apiRequest("PUT", `/rentals/${encodeURIComponent(rentalId)}/move-out`, {
+          rentalEndDate: endDate
+        });
+        syncFromBackend();
+        return loadDb().rentals.find((r) => r.id === String(rentalId));
       }
       rental.endDate = endDate;
       rental.status = "Ended";
@@ -977,6 +1272,19 @@
         throw new Error("Rental period is required.");
       }
       const paymentMethod = paymentInput.paymentMethod === "Digital" ? "Digital" : "Manual";
+      if (backendConnected) {
+        const saved = apiRequest("POST", "/payments", {
+          rentalId: Number(rental.id),
+          amountPaid: amount,
+          paymentDate: paymentInput.paymentDate,
+          rentalPeriod: paymentInput.rentalPeriod,
+          paymentMethod,
+          reference: String(paymentInput.reference || "").trim(),
+          paymentRemarks: String(paymentInput.remarks || "").trim()
+        });
+        syncFromBackend();
+        return loadDb().payments.find((p) => p.id === String(saved.paymentId)) || mapPaymentFromApi(saved);
+      }
       const newPayment = {
         id: generateId("pay"),
         rentalId: rental.id,
@@ -1027,6 +1335,18 @@
       if (!input.rentalPeriod) throw new Error("Rental period is required.");
       if (!input.dueDate) throw new Error("Due date is required.");
 
+      if (backendConnected) {
+        const saved = apiRequest("POST", "/notices/reminder", {
+          rentalId: Number(rental.id),
+          rentalPeriod: input.rentalPeriod,
+          dueDate: input.dueDate,
+          amountDue,
+          message: String(input.message || "").trim()
+        });
+        syncFromBackend();
+        return loadDb().notices.find((n) => n.id === String(saved.noticeId)) || mapNoticeFromApi(saved);
+      }
+
       const todayStr = new Date().toISOString().slice(0, 10);
       const message =
         String(input.message || "").trim() ||
@@ -1061,6 +1381,14 @@
       const lateFee = Number(lateFeeInput || 0);
       if (isNaN(lateFee) || lateFee < 0) {
         throw new Error("Late fee must be 0 or greater.");
+      }
+      if (backendConnected) {
+        apiRequest("PUT", `/notices/${encodeURIComponent(noticeId)}/overdue`, {
+          lateFee,
+          message: String(customMessage || "").trim()
+        });
+        syncFromBackend();
+        return loadDb().notices.find((n) => n.id === String(noticeId));
       }
       const todayStr = new Date().toISOString().slice(0, 10);
       notice.type = "Overdue";
@@ -1147,5 +1475,6 @@
     }
   };
 
+  syncFromBackend();
   global.DataService = DataService;
 })(window);

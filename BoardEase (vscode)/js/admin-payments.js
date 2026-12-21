@@ -60,7 +60,16 @@
           )
           .join("");
 
-      remTenantSelect.innerHTML = payTenantSelect.innerHTML;
+      remTenantSelect.innerHTML =
+        `<option value="">Select tenant...</option>` +
+        `<option value="__ALL_UNPAID__">All Unpaid Tenants (Haven't Paid)</option>` +
+        `<option value="__ALL_OVERDUE__">All Overdue Tenants (Past Due Date)</option>` +
+        rentalTenants
+          .map(
+            (t) =>
+              `<option value="${window.UIHelpers.escapeHtml(t.id)}">${window.UIHelpers.escapeHtml(t.firstName + " " + t.lastName)}</option>`
+          )
+          .join("");
 
       const currentFilter = filterTenant.value;
       filterTenant.innerHTML =
@@ -197,6 +206,27 @@
     }
 
     function populateReminderRentals(tenantId) {
+      if (tenantId === "__ALL_UNPAID__" || tenantId === "__ALL_OVERDUE__") {
+        remRentalSelect.innerHTML = `<option value="__BULK__">${
+          tenantId === "__ALL_UNPAID__"
+            ? "All active/unpaid rental assignments"
+            : "All overdue rental assignments (past due date)"
+        }</option>`;
+        remRentalSelect.disabled = true;
+        remRentalSelect.required = false;
+        remAmountInput.value = "";
+        remAmountInput.placeholder = "Auto per tenant";
+        remAmountInput.disabled = true;
+        remAmountInput.required = false;
+        return;
+      }
+
+      remRentalSelect.disabled = false;
+      remRentalSelect.required = true;
+      remAmountInput.disabled = false;
+      remAmountInput.required = true;
+      remAmountInput.placeholder = "";
+
       if (!tenantId) {
         remRentalSelect.innerHTML = `<option value="">Select tenant first...</option>`;
         return;
@@ -296,12 +326,108 @@
         return;
       }
       try {
+        const selectedTarget = remTenantSelect.value;
+        const period = remPeriodInput.value;
+        const dueDate = remDueDateInput.value;
+        const customMessage = remMessageInput.value;
+
+        if (selectedTarget === "__ALL_UNPAID__") {
+          const payments = window.DataService.getPayments();
+          const unpaidRentals = window.DataService.getRentals().filter((r) => {
+            const summary = window.DataService.getRentalBalanceSummary(r.id);
+            const paidForPeriod = payments.some(
+              (p) => p.rentalId === r.id && p.rentalPeriod === period
+            );
+            return (r.status === "Active" && !paidForPeriod) || summary.balance > 0;
+          });
+
+          if (unpaidRentals.length === 0) {
+            window.UIHelpers.showToast("No unpaid tenants found.", "warning");
+            return;
+          }
+
+          unpaidRentals.forEach((r) => {
+            const summary = window.DataService.getRentalBalanceSummary(r.id);
+            const amountDue = summary.balance > 0 ? summary.balance : Number(r.monthlyRate || 0);
+            if (amountDue > 0) {
+              window.DataService.sendPaymentReminder({
+                rentalId: r.id,
+                rentalPeriod: period,
+                dueDate,
+                amountDue,
+                message: customMessage
+              });
+            }
+          });
+
+          sendReminderModal.hide();
+          renderNotices();
+          window.UIHelpers.showToast(`Payment reminder sent to ${unpaidRentals.length} unpaid tenant(s).`);
+          return;
+        }
+
+        if (selectedTarget === "__ALL_OVERDUE__") {
+          const todayStr = new Date().toISOString().slice(0, 10);
+          const notices = window.DataService.getNotices();
+          const pastDueNotices = notices.filter(
+            (n) => n.status === "Pending" && n.dueDate && n.dueDate < todayStr
+          );
+          let count = 0;
+
+          pastDueNotices.forEach((n) => {
+            window.DataService.markNoticeOverdue(n.id, 0, customMessage);
+            count += 1;
+          });
+
+          if (dueDate < todayStr) {
+            const payments = window.DataService.getPayments();
+            const coveredRentalIds = new Set(
+              notices
+                .filter((n) => n.rentalPeriod === period && n.status !== "Paid")
+                .map((n) => n.rentalId)
+            );
+
+            window.DataService.getRentals().forEach((r) => {
+              if (coveredRentalIds.has(r.id)) return;
+              const summary = window.DataService.getRentalBalanceSummary(r.id);
+              const paidForPeriod = payments.some(
+                (p) => p.rentalId === r.id && p.rentalPeriod === period
+              );
+              if ((r.status === "Active" && !paidForPeriod) || summary.balance > 0) {
+                const amountDue = summary.balance > 0 ? summary.balance : Number(r.monthlyRate || 0);
+                if (amountDue > 0) {
+                  const created = window.DataService.sendPaymentReminder({
+                    rentalId: r.id,
+                    rentalPeriod: period,
+                    dueDate,
+                    amountDue,
+                    message: customMessage
+                  });
+                  window.DataService.markNoticeOverdue(created.id, 0, customMessage);
+                  count += 1;
+                }
+              }
+            });
+          }
+
+          if (count === 0) {
+            window.UIHelpers.showToast("No overdue tenants past the due date found.", "warning");
+            return;
+          }
+
+          sendReminderModal.hide();
+          renderNotices();
+          renderBalances();
+          window.UIHelpers.showToast(`Overdue notice sent to ${count} overdue tenant(s).`);
+          return;
+        }
+
         window.DataService.sendPaymentReminder({
           rentalId: remRentalSelect.value,
-          rentalPeriod: remPeriodInput.value,
-          dueDate: remDueDateInput.value,
+          rentalPeriod: period,
+          dueDate,
           amountDue: Number(remAmountInput.value),
-          message: remMessageInput.value
+          message: customMessage
         });
         sendReminderModal.hide();
         renderNotices();

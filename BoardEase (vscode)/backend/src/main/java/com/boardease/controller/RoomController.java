@@ -37,6 +37,12 @@ public class RoomController {
         existing.setRoomNumber(updated.getRoomNumber());
         existing.setRoomDescription(updated.getRoomDescription());
         existing.setRoomCapacity(updated.getRoomCapacity());
+        if (updated.getRoomType() != null) {
+            existing.setRoomType(updated.getRoomType());
+        }
+        if (updated.getMonthlyRate() != null) {
+            existing.setMonthlyRate(updated.getMonthlyRate());
+        }
         if (updated.getRoomStatus() != null) {
             existing.setRoomStatus(updated.getRoomStatus());
         }

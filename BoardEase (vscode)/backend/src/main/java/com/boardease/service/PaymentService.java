@@ -1,8 +1,10 @@
 package com.boardease.service;
 
 import com.boardease.dto.RecordPaymentRequest;
+import com.boardease.model.Notice;
 import com.boardease.model.Payment;
 import com.boardease.model.Rental;
+import com.boardease.repository.NoticeRepository;
 import com.boardease.repository.PaymentRepository;
 import com.boardease.repository.RentalRepository;
 import org.springframework.stereotype.Service;
@@ -19,10 +21,14 @@ public class PaymentService {
 
     private final PaymentRepository paymentRepository;
     private final RentalRepository rentalRepository;
+    private final NoticeRepository noticeRepository;
 
-    public PaymentService(PaymentRepository paymentRepository, RentalRepository rentalRepository) {
+    public PaymentService(PaymentRepository paymentRepository,
+                          RentalRepository rentalRepository,
+                          NoticeRepository noticeRepository) {
         this.paymentRepository = paymentRepository;
         this.rentalRepository = rentalRepository;
+        this.noticeRepository = noticeRepository;
     }
 
     public List<Payment> getAllPayments() {
@@ -47,9 +53,23 @@ public class PaymentService {
         payment.setAmountPaid(req.getAmountPaid());
         payment.setPaymentDate(req.getPaymentDate());
         payment.setRentalPeriod(req.getRentalPeriod().trim());
+        payment.setPaymentMethod(req.getPaymentMethod() != null && req.getPaymentMethod().equalsIgnoreCase("Digital") ? "Digital" : "Manual");
+        payment.setReference(req.getReference());
         payment.setPaymentRemarks(req.getPaymentRemarks());
 
-        return paymentRepository.save(payment);
+        Payment saved = paymentRepository.save(payment);
+
+        List<Notice> notices = noticeRepository.findByRentalRentalId(rental.getRentalId());
+        for (Notice notice : notices) {
+            if (!"Paid".equalsIgnoreCase(notice.getNoticeStatus())
+                    && payment.getRentalPeriod().equalsIgnoreCase(notice.getRentalPeriod())) {
+                notice.setNoticeStatus("Paid");
+                notice.setUpdatedAt(LocalDate.now());
+                noticeRepository.save(notice);
+            }
+        }
+
+        return saved;
     }
 
     public Map<String, Object> getRentalBalance(Integer rentalId) {
@@ -61,7 +81,11 @@ public class PaymentService {
                 rental.getRentalStartDate().withDayOfMonth(1),
                 end.withDayOfMonth(1)) + 1);
 
-        BigDecimal totalCharge = rental.getRentalRate().multiply(BigDecimal.valueOf(months));
+        BigDecimal lateFees = noticeRepository.findByRentalRentalId(rentalId).stream()
+                .map(Notice::getLateFee)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        BigDecimal totalCharge = rental.getRentalRate().multiply(BigDecimal.valueOf(months)).add(lateFees);
         BigDecimal totalPaid = paymentRepository.findByRentalRentalId(rentalId).stream()
                 .map(Payment::getAmountPaid)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
