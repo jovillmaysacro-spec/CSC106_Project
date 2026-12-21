@@ -51,6 +51,19 @@
       return { ok: true, user: sessionUser };
     },
 
+    updateSessionUser(partial) {
+      const current = this.getCurrentUser();
+      if (!current) return null;
+      const updated = {
+        ...current,
+        username: partial.username !== undefined ? partial.username : current.username,
+        fullName: partial.fullName !== undefined ? partial.fullName : current.fullName,
+        email: partial.email !== undefined ? partial.email : current.email
+      };
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(updated));
+      return updated;
+    },
+
     logout() {
       sessionStorage.removeItem(SESSION_KEY);
       window.location.href = getBasePrefix() + "index.html";
