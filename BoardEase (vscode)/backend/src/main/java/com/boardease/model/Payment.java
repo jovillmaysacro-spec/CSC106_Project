@@ -43,9 +43,19 @@ public class Payment {
     @Column(name = "reference", length = 100)
     private String reference;
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
  
 >>>>>>> e42fb32 (ADDED:)
+=======
+ 
+=======
+<<<<<<< HEAD
+=======
+ 
+>>>>>>> e42fb32 (ADDED:)
+>>>>>>> a5a2cf4 (ADDED:)
+>>>>>>> fa0cb06 (ADDED:)
 
     public Integer getPaymentId() { return paymentId; }
     public void setPaymentId(Integer paymentId) { this.paymentId = paymentId; }

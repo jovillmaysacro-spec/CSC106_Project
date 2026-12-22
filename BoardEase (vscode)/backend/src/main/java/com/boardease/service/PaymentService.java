@@ -1,6 +1,7 @@
 package com.boardease.service;
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 import com.boardease.dto.RecordPaymentRequest;
 import com.boardease.model.Notice;
 import com.boardease.model.Payment;
@@ -13,11 +14,40 @@ import org.springframework.transaction.annotation.Transactional;
 
 =======
 >>>>>>> e42fb32 (ADDED:)
+=======
+>>>>>>> fa0cb06 (ADDED:)
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+=======
+<<<<<<< HEAD
+>>>>>>> a5a2cf4 (ADDED:)
+import com.boardease.dto.RecordPaymentRequest;
+import com.boardease.model.Notice;
+import com.boardease.model.Payment;
+import com.boardease.model.Rental;
+import com.boardease.repository.NoticeRepository;
+import com.boardease.repository.PaymentRepository;
+import com.boardease.repository.RentalRepository;
+<<<<<<< HEAD
+=======
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+=======
+>>>>>>> e42fb32 (ADDED:)
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.Map;
+>>>>>>> a5a2cf4 (ADDED:)
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

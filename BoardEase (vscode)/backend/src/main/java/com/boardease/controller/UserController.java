@@ -127,5 +127,14 @@ public class UserController {
 <<<<<<< HEAD
 }
 =======
+<<<<<<< HEAD
 }
 >>>>>>> e42fb32 (ADDED:)
+=======
+<<<<<<< HEAD
+}
+=======
+}
+>>>>>>> e42fb32 (ADDED:)
+>>>>>>> a5a2cf4 (ADDED:)
+>>>>>>> fa0cb06 (ADDED:)

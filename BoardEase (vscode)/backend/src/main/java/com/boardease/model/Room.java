@@ -29,10 +29,21 @@ public class Room {
     private String roomStatus = "AVAILABLE"; // 'AVAILABLE', 'FULL', 'MAINTENANCE'
 
 <<<<<<< HEAD
+<<<<<<< HEAD
     @Column(name = "room_type", length = 20)
 =======
       @Column(name = "room_type", length = 20)
 >>>>>>> e42fb32 (ADDED:)
+=======
+      @Column(name = "room_type", length = 20)
+=======
+<<<<<<< HEAD
+    @Column(name = "room_type", length = 20)
+=======
+      @Column(name = "room_type", length = 20)
+>>>>>>> e42fb32 (ADDED:)
+>>>>>>> a5a2cf4 (ADDED:)
+>>>>>>> fa0cb06 (ADDED:)
     private String roomType;
 
     @Column(name = "monthly_rate", precision = 10, scale = 2)
@@ -54,9 +65,19 @@ public class Room {
     public void setRoomStatus(String roomStatus) { this.roomStatus = roomStatus; }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 
 >>>>>>> e42fb32 (ADDED:)
+=======
+
+=======
+<<<<<<< HEAD
+=======
+
+>>>>>>> e42fb32 (ADDED:)
+>>>>>>> a5a2cf4 (ADDED:)
+>>>>>>> fa0cb06 (ADDED:)
     public String getRoomType() { return roomType; }
     public void setRoomType(String roomType) { this.roomType = roomType; }
 

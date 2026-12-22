@@ -41,19 +41,42 @@ public class RecordPaymentRequest {
     public void setPaymentRemarks(String paymentRemarks) { this.paymentRemarks = paymentRemarks; }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
     public String getPaymentMethod() { return paymentMethod; }
 =======
      public String getPaymentMethod() { return paymentMethod; }
 >>>>>>> e42fb32 (ADDED:)
+=======
+     public String getPaymentMethod() { return paymentMethod; }
+=======
+<<<<<<< HEAD
+    public String getPaymentMethod() { return paymentMethod; }
+=======
+     public String getPaymentMethod() { return paymentMethod; }
+>>>>>>> e42fb32 (ADDED:)
+>>>>>>> a5a2cf4 (ADDED:)
+>>>>>>> fa0cb06 (ADDED:)
     public void setPaymentMethod(String paymentMethod) { this.paymentMethod = paymentMethod; }
 
     public String getReference() { return reference; }
     public void setReference(String reference) { this.reference = reference; }
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 
 
 >>>>>>> e42fb32 (ADDED:)
+=======
+
+
+=======
+<<<<<<< HEAD
+=======
+
+
+>>>>>>> e42fb32 (ADDED:)
+>>>>>>> a5a2cf4 (ADDED:)
+>>>>>>> fa0cb06 (ADDED:)
 }
 
    

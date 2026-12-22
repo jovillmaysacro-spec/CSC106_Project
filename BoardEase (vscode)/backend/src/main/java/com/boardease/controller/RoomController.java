@@ -38,9 +38,19 @@ public class RoomController {
         existing.setRoomDescription(updated.getRoomDescription());
         existing.setRoomCapacity(updated.getRoomCapacity());
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 
 >>>>>>> e42fb32 (ADDED:)
+=======
+
+=======
+<<<<<<< HEAD
+=======
+
+>>>>>>> e42fb32 (ADDED:)
+>>>>>>> a5a2cf4 (ADDED:)
+>>>>>>> fa0cb06 (ADDED:)
         if (updated.getRoomType() != null) {
             existing.setRoomType(updated.getRoomType());
         }
@@ -48,10 +58,22 @@ public class RoomController {
             existing.setMonthlyRate(updated.getMonthlyRate());
         }
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 
 
 >>>>>>> e42fb32 (ADDED:)
+=======
+
+
+=======
+<<<<<<< HEAD
+=======
+
+
+>>>>>>> e42fb32 (ADDED:)
+>>>>>>> a5a2cf4 (ADDED:)
+>>>>>>> fa0cb06 (ADDED:)
         if (updated.getRoomStatus() != null) {
             existing.setRoomStatus(updated.getRoomStatus());
         }

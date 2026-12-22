@@ -1,6 +1,11 @@
 package com.boardease.controller;
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+=======
+<<<<<<< HEAD
+>>>>>>> fa0cb06 (ADDED:)
 import com.boardease.model.Notice;
 import com.boardease.model.Rental;
 import com.boardease.repository.NoticeRepository;
@@ -9,6 +14,10 @@ import org.springframework.web.bind.annotation.*;
 
 =======
 >>>>>>> e42fb32 (ADDED:)
+<<<<<<< HEAD
+=======
+>>>>>>> a5a2cf4 (ADDED:)
+>>>>>>> fa0cb06 (ADDED:)
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -16,6 +25,12 @@ import java.util.Map;
 
 <<<<<<< HEAD
 =======
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+=======
+>>>>>>> a5a2cf4 (ADDED:)
+>>>>>>> fa0cb06 (ADDED:)
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -31,7 +46,14 @@ import com.boardease.model.Rental;
 import com.boardease.repository.NoticeRepository;
 import com.boardease.repository.RentalRepository;
 
+<<<<<<< HEAD
 >>>>>>> e42fb32 (ADDED:)
+=======
+<<<<<<< HEAD
+=======
+>>>>>>> e42fb32 (ADDED:)
+>>>>>>> a5a2cf4 (ADDED:)
+>>>>>>> fa0cb06 (ADDED:)
 @RestController
 @RequestMapping("/api/notices")
 @CrossOrigin(origins = "*")
@@ -117,5 +139,14 @@ public class NoticeController {
 <<<<<<< HEAD
 }
 =======
+<<<<<<< HEAD
 }
 >>>>>>> e42fb32 (ADDED:)
+=======
+<<<<<<< HEAD
+}
+=======
+}
+>>>>>>> e42fb32 (ADDED:)
+>>>>>>> a5a2cf4 (ADDED:)
+>>>>>>> fa0cb06 (ADDED:)
