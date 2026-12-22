@@ -1,28 +1,7 @@
 package com.boardease.model;
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-
-=======
-=======
->>>>>>> fa0cb06 (ADDED:)
-import java.math.BigDecimal;
-import java.time.LocalDate;
-
-=======
-<<<<<<< HEAD
-import jakarta.persistence.*;
-import java.math.BigDecimal;
-import java.time.LocalDate;
-
-=======
-import java.math.BigDecimal;
-import java.time.LocalDate;
-
->>>>>>> a5a2cf4 (ADDED:)
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -32,14 +11,6 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
-<<<<<<< HEAD
->>>>>>> e42fb32 (ADDED:)
-=======
-<<<<<<< HEAD
-=======
->>>>>>> e42fb32 (ADDED:)
->>>>>>> a5a2cf4 (ADDED:)
->>>>>>> fa0cb06 (ADDED:)
 @Entity
 @Table(name = "notices")
 public class Notice {
@@ -119,17 +90,4 @@ public class Notice {
 
     public LocalDate getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(LocalDate updatedAt) { this.updatedAt = updatedAt; }
-<<<<<<< HEAD
 }
-=======
-<<<<<<< HEAD
-}
->>>>>>> e42fb32 (ADDED:)
-=======
-<<<<<<< HEAD
-}
-=======
-}
->>>>>>> e42fb32 (ADDED:)
->>>>>>> a5a2cf4 (ADDED:)
->>>>>>> fa0cb06 (ADDED:)

@@ -42,20 +42,6 @@ public class Payment {
 
     @Column(name = "reference", length = 100)
     private String reference;
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
- 
->>>>>>> e42fb32 (ADDED:)
-=======
- 
-=======
-<<<<<<< HEAD
-=======
- 
->>>>>>> e42fb32 (ADDED:)
->>>>>>> a5a2cf4 (ADDED:)
->>>>>>> fa0cb06 (ADDED:)
 
     public Integer getPaymentId() { return paymentId; }
     public void setPaymentId(Integer paymentId) { this.paymentId = paymentId; }
@@ -65,16 +51,6 @@ public class Payment {
 
     public BigDecimal getAmountPaid() { return amountPaid; }
     public void setAmountPaid(BigDecimal amountPaid) { this.amountPaid = amountPaid; }
-
-
-    public String getPaymentMethod() { return paymentMethod; }
-    public void setPaymentMethod(String paymentMethod) { this.paymentMethod = paymentMethod; }
-
-    public String getReference() { return reference; }
-    public void setReference(String reference) { this.reference = reference; }
-
-
-
 
     public LocalDate getPaymentDate() { return paymentDate; }
     public void setPaymentDate(LocalDate paymentDate) { this.paymentDate = paymentDate; }
