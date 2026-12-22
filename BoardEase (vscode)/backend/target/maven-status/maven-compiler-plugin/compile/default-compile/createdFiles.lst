@@ -10,7 +10,6 @@ com/boardease/model/BedSpace.class
 com/boardease/dto/RecordPaymentRequest.class
 com/boardease/service/RentalService.class
 com/boardease/repository/RoomRepository.class
-application.properties
 com/boardease/dto/LoginResponse.class
 com/boardease/controller/RoomController.class
 com/boardease/model/Room.class
