@@ -1,14 +1,23 @@
 package com.boardease.controller;
 
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
 import com.boardease.model.Tenant;
 import com.boardease.model.User;
 import com.boardease.repository.TenantRepository;
 import com.boardease.repository.UserRepository;
 import com.boardease.service.AuthService;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/users")
@@ -115,4 +124,8 @@ public class UserController {
 
         return saved;
     }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> e42fb32 (ADDED:)

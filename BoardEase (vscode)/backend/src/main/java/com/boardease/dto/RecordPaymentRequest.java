@@ -1,10 +1,11 @@
 package com.boardease.dto;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import java.math.BigDecimal;
-import java.time.LocalDate;
 
 public class RecordPaymentRequest {
     @NotNull(message = "Rental ID is required")
@@ -39,9 +40,20 @@ public class RecordPaymentRequest {
     public String getPaymentRemarks() { return paymentRemarks; }
     public void setPaymentRemarks(String paymentRemarks) { this.paymentRemarks = paymentRemarks; }
 
+<<<<<<< HEAD
     public String getPaymentMethod() { return paymentMethod; }
+=======
+     public String getPaymentMethod() { return paymentMethod; }
+>>>>>>> e42fb32 (ADDED:)
     public void setPaymentMethod(String paymentMethod) { this.paymentMethod = paymentMethod; }
 
     public String getReference() { return reference; }
     public void setReference(String reference) { this.reference = reference; }
+<<<<<<< HEAD
+=======
+
+
+>>>>>>> e42fb32 (ADDED:)
 }
+
+   

@@ -1,16 +1,37 @@
 package com.boardease.controller;
 
+<<<<<<< HEAD
 import com.boardease.model.Notice;
 import com.boardease.model.Rental;
 import com.boardease.repository.NoticeRepository;
 import com.boardease.repository.RentalRepository;
 import org.springframework.web.bind.annotation.*;
 
+=======
+>>>>>>> e42fb32 (ADDED:)
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
+<<<<<<< HEAD
+=======
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.boardease.model.Notice;
+import com.boardease.model.Rental;
+import com.boardease.repository.NoticeRepository;
+import com.boardease.repository.RentalRepository;
+
+>>>>>>> e42fb32 (ADDED:)
 @RestController
 @RequestMapping("/api/notices")
 @CrossOrigin(origins = "*")
@@ -93,4 +114,8 @@ public class NoticeController {
         notice.setUpdatedAt(LocalDate.now());
         return noticeRepository.save(notice);
     }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> e42fb32 (ADDED:)
